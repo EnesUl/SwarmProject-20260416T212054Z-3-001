@@ -1,0 +1,3 @@
+/home/enes/UAV/SwarmProject/build/CMakeFiles/TeknofestSwarm.dir
+/home/enes/UAV/SwarmProject/build/CMakeFiles/edit_cache.dir
+/home/enes/UAV/SwarmProject/build/CMakeFiles/rebuild_cache.dir
