@@ -1,33 +1,37 @@
-cmake_minimum_required(VERSION 3.10)
-project(TeknofestSwarm)
-
+cmake_minimum_required(VERSION 3.14)
+project(SwarmProject)
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Bağımlılıkları bul
 find_package(MAVSDK REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(OpenCV REQUIRED)
 
-include_directories(
-    include
-    ${EIGEN3_INCLUDE_DIR}
-    ${OpenCV_INCLUDE_DIRS}
-    ${MAVSDK_INCLUDE_DIRS}
-)
+find_package(gz-transport13 REQUIRED)
+find_package(gz-msgs10 QUIET)
+if(NOT gz-msgs10_FOUND)
+    find_package(gz-msgs9 QUIET)
+    if(gz-msgs9_FOUND)
+        set(GZ_MSGS_LIB gz-msgs9::gz-msgs9)
+    endif()
+else()
+    set(GZ_MSGS_LIB gz-msgs10::gz-msgs10)
+endif()
 
-set(SOURCE_FILES
+add_definitions(-DHAS_GZ_TRANSPORT)
+
+include_directories(include)
+
+add_executable(TeknofestSwarm
     src/main.cpp
+    src/SwarmMember.cpp
     src/SwarmCommander.cpp
-    # Şimdilik hata almamak için var olanları ekle, yoksa burayı yorumda tut
+    src/VisionSystem.cpp
 )
 
-add_executable(${PROJECT_NAME} ${SOURCE_FILES})
-
-# MAVSDK modern sürümlerde tüm pluginler ana kütüphanenin içindedir.
-# Ayrı ayrı linklemeye çalışmak hata verdirebilir.
-target_link_libraries(${PROJECT_NAME}
-   ${MAVSDK_LIBRARIES}     # Bunu mavsdk::mavsdk yerine yaz
-    ${OpenCV_LIBS}
+target_link_libraries(TeknofestSwarm
+    MAVSDK::mavsdk
     Eigen3::Eigen
+    ${OpenCV_LIBS}
+    gz-transport13::gz-transport13
+    ${GZ_MSGS_LIB}
 )

@@ -8,9 +8,6 @@
 
 namespace Teknofest {
 
-/**
- * @brief Şartnamede belirtilen formasyon tipleri.
- */
 enum class FormationType { 
     OKBASI, 
     CIZGI, 
@@ -18,54 +15,65 @@ enum class FormationType {
     BELIRSIZ 
 };
 
-/**
- * @brief Sürünün anlık durumunu tutan ana yapı. 
- * SwarmCommander bu veriyi kullanarak tüm İHA'ların konumlarını hesaplar.
- */
+enum class MissionPhase {
+    IDLE,
+    TAKEOFF,
+    NAVIGATE_TO_QR,
+    AT_QR,
+    WAIT_AT_QR,
+    FORMATION_CHANGE,
+    ALTITUDE_CHANGE,
+    MANEUVER,
+    DRONE_SEPARATION,
+    RETURN_HOME,
+    LAND,
+    COMPLETE
+};
+
 struct SwarmState {
-    // Sürünün geometrik merkezi (North, East, Down - Metre)
-    // Down ekseni negatif olduğu için -15.0 metre irtifa anlamına gelir.
-    Eigen::Vector3d centroid{0.0, 0.0, -15.0}; 
-
-    // Sürünün bakış yönü (Derece: 0-360)
-    float yaw = 0.0f;      
-            
-
-    // Şartname 5.1.2: Sürü merkezi sabit tutularak yapılan eğim manevraları (Derece)
-    float pitch_maneuver = 0.0f;   
-    float roll_maneuver = 0.0f;    
-
-    // Mevcut formasyon ve İHA'lar arası mesafe (Şartname Örn: 5m)
+    Eigen::Vector3d centroid{0.0, 0.0, -15.0};
+    float yaw = 0.0f;
+    float pitch_maneuver = 0.0f;
+    float roll_maneuver  = 0.0f;
     FormationType formation = FormationType::OKBASI;
-    float gap = 5.0f;              
-
-    // Mod Kontrolü: Otonom QR takibi mi yoksa Joystick kontrolü mü?
+    float gap = 5.0f;
     bool is_joystick_mode = false;
 };
 
-/**
- * @brief Arkadaş 1'in (VisionSystem) QR kodunu çözdüğünde döneceği yapı.
- */
 struct QRData {
-    int team_id = 0;               // Sadece kendi ID'mizi dikkate almak için
-    int next_qr_id = -1;           // Bir sonraki hedef QR (0 ise Home'a dönüş)
-    
-    FormationType new_formation = FormationType::OKBASI;
-    float new_altitude = -15.0f;   // İrtifa değişimi komutu
-    
-    float maneuver_pitch = 0.0f;   // QR'dan gelen pitch eğim açısı
-    float maneuver_roll = 0.0f;    // QR'dan gelen roll eğim açısı
-    
-    int wait_seconds = 0;          // QR noktasında bekleme süresi
-    
-    // Sürüden birey ekleme/çıkarma görevi (Şartname 5.1.2)
-    int leave_drone_id = -1;       // Ayrılacak İHA'nın ID'si (Rastgele gelir)
-    std::string landing_color = ""; // "mavi" veya "kirmizi"
+    // Kimlik
+    int qr_id    = 0;
+    int team_id  = 0;
+    int next_qr_id = -1;        // 0 → home'a dön
+
+    Eigen::Vector3d position_ned{0, 0, 0};
+
+    bool          formation_active = false;
+    FormationType new_formation    = FormationType::OKBASI;
+    float         formation_gap    = 5.0f;
+
+    bool  maneuver_active    = false;
+    float maneuver_pitch_deg = 0.0f;
+    float maneuver_roll_deg  = 0.0f;
+
+    bool  altitude_active = false;
+    float new_altitude_m  = 15.0f;   
+    float wait_seconds = 0.0f;
+    bool  separation_active = false;
+    int   leave_drone_id    = -1;
+    std::string landing_color     = "";  // "kirmizi" | "mavi"
+    float separation_wait_s = 5.0f;
+    float new_altitude = -15.0f;
+    float maneuver_pitch = 0.0f;
+    float maneuver_roll  = 0.0f;
 };
 
-/**
- * @brief Matematiksel sabitler.
- */
+
+struct LandingZone {
+    std::string     color;        // "kirmizi" | "mavi"
+    Eigen::Vector3d position_ned;
+};
+
 struct MathUtils {
     static constexpr double DEG_TO_RAD = M_PI / 180.0;
     static constexpr double RAD_TO_DEG = 180.0 / M_PI;
