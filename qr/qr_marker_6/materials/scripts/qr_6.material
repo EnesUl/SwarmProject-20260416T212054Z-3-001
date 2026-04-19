@@ -1,0 +1,13 @@
+material QRMarker6
+{
+  technique
+  {
+    pass
+    {
+      texture_unit
+      {
+        texture qr_6.png
+      }
+    }
+  }
+}

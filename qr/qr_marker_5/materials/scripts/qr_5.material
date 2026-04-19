@@ -1,0 +1,13 @@
+material QRMarker5
+{
+  technique
+  {
+    pass
+    {
+      texture_unit
+      {
+        texture qr_5.png
+      }
+    }
+  }
+}

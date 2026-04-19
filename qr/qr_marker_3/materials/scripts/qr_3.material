@@ -1,0 +1,13 @@
+material QRMarker3
+{
+  technique
+  {
+    pass
+    {
+      texture_unit
+      {
+        texture qr_3.png
+      }
+    }
+  }
+}
