@@ -1,13 +1,136 @@
 #include "VisionSystem.hpp"
+
 #include <iostream>
-#include <cmath>
-#include <thread>
-#include <chrono>
+#include <regex>
+#include <algorithm>
+#include <cstring>
 
 #ifdef HAS_GZ_TRANSPORT
-  #include <gz/transport/Node.hh>
-  #include <gz/msgs/image.pb.h>
+#include <gz/transport/Node.hh>
 #endif
+
+extern "C" {
+#include "quirc.h"
+}
+
+using Teknofest::QRData;
+using Teknofest::FormationType;
+
+namespace {
+
+static std::string trim(const std::string& s) {
+    const char* ws = " \t\r\n";
+    size_t b = s.find_first_not_of(ws);
+    if (b == std::string::npos) return "";
+    size_t e = s.find_last_not_of(ws);
+    return s.substr(b, e - b + 1);
+}
+
+static bool is_digits_only(const std::string& s) {
+    return !s.empty() &&
+           std::all_of(s.begin(), s.end(), [](unsigned char c) { return std::isdigit(c); });
+}
+
+static std::string upper_copy(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](unsigned char c){ return std::toupper(c); });
+    return s;
+}
+
+static bool extract_int(const std::string& src, const std::string& key, int& out) {
+    std::regex re("\"" + key + "\"\\s*:\\s*(-?\\d+)");
+    std::smatch m;
+    if (!std::regex_search(src, m, re)) return false;
+    out = std::stoi(m[1].str());
+    return true;
+}
+
+static bool extract_float(const std::string& src, const std::string& key, float& out) {
+    std::regex re("\"" + key + "\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)");
+    std::smatch m;
+    if (!std::regex_search(src, m, re)) return false;
+    out = std::stof(m[1].str());
+    return true;
+}
+
+static bool extract_string(const std::string& src, const std::string& key, std::string& out) {
+    std::regex re("\"" + key + "\"\\s*:\\s*\"([^\"]*)\"");
+    std::smatch m;
+    if (!std::regex_search(src, m, re)) return false;
+    out = m[1].str();
+    return true;
+}
+
+static bool extract_bool(const std::string& src, const std::string& key, bool& out) {
+    std::regex re("\"" + key + "\"\\s*:\\s*(true|false)");
+    std::smatch m;
+    if (!std::regex_search(src, m, re)) return false;
+    out = (m[1].str() == "true");
+    return true;
+}
+
+static bool extract_object(const std::string& src, const std::string& key, std::string& out) {
+    const std::string token = "\"" + key + "\"";
+    size_t k = src.find(token);
+    if (k == std::string::npos) return false;
+    size_t colon = src.find(':', k + token.size());
+    if (colon == std::string::npos) return false;
+    size_t open = src.find('{', colon);
+    if (open == std::string::npos) return false;
+    int depth = 0;
+    bool in_str = false, escape = false;
+    for (size_t i = open; i < src.size(); ++i) {
+        char c = src[i];
+        if (escape) { escape = false; continue; }
+        if (c == '\\') { escape = true; continue; }
+        if (c == '"') { in_str = !in_str; continue; }
+        if (in_str) continue;
+        if (c == '{') depth++;
+        else if (c == '}') { depth--; if (depth == 0) { out = src.substr(open, i - open + 1); return true; } }
+    }
+    return false;
+}
+
+// quirc ile tek attempt
+static bool quirc_decode_from_gray(const cv::Mat& gray, std::string& out_payload) {
+    if (gray.empty() || gray.type() != CV_8UC1) return false;
+
+    struct quirc* qr = quirc_new();
+    if (!qr) return false;
+
+    if (quirc_resize(qr, gray.cols, gray.rows) < 0) {
+        quirc_destroy(qr);
+        return false;
+    }
+
+    int w = 0, h = 0;
+    uint8_t* image = quirc_begin(qr, &w, &h);
+    if (!image || w != gray.cols || h != gray.rows) {
+        quirc_destroy(qr);
+        return false;
+    }
+
+    std::memcpy(image, gray.data, static_cast<size_t>(w * h));
+    quirc_end(qr);
+
+    const int count = quirc_count(qr);
+    for (int i = 0; i < count; ++i) {
+        struct quirc_code code;
+        struct quirc_data data;
+        quirc_extract(qr, i, &code);
+        if (quirc_decode(&code, &data) == QUIRC_SUCCESS && data.payload_len > 0) {
+            out_payload.assign(reinterpret_cast<const char*>(data.payload), data.payload_len);
+            out_payload = trim(out_payload);
+            quirc_destroy(qr);
+            return !out_payload.empty();
+        }
+    }
+
+    quirc_destroy(qr);
+    return false;
+}
+
+} // namespace
 
 VisionSystem::VisionSystem() {
     std::cout << "[VisionSystem] Initialized\n";
@@ -19,209 +142,287 @@ VisionSystem::~VisionSystem() {
 }
 
 bool VisionSystem::initialize_camera(int camera_id) {
-    _cap.open(camera_id);
-    if (!_cap.isOpened()) {
-        std::cerr << "[VisionSystem] Kamera açılamadı: " << camera_id << "\n";
+    _gz_mode = false;
+    if (_cap.isOpened()) _cap.release();
+    if (!_cap.open(camera_id)) {
+        std::cerr << "[VisionSystem] Kamera acilamadi: " << camera_id << "\n";
         return false;
     }
-    _cap.set(cv::CAP_PROP_FRAME_WIDTH,  640);
-    _cap.set(cv::CAP_PROP_FRAME_HEIGHT, 480);
-    _gz_mode = false;
-    std::cout << "[VisionSystem] USB kamera açıldı id=" << camera_id << "\n";
+    std::cout << "[VisionSystem] Kamera acildi: " << camera_id << "\n";
     return true;
 }
 
-// ── Gazebo topic subscriber — ayrı thread'de node kur ────────────────────────
-// Static global gz::transport::Node MAVSDK ile çakışıyor.
-// Çözüm: thread-local node kullan.
 bool VisionSystem::subscribe_gz_topic(const std::string& topic_name) {
-    _gz_mode = true;
-
-    std::thread([this, topic_name]() {
-#ifdef HAS_GZ_TRANSPORT
-        gz::transport::Node node;  // thread-local, static değil
-
-        std::function<void(const gz::msgs::Image&)> cb =
-            [this](const gz::msgs::Image& msg) {
-                if (msg.data().empty() || msg.width()==0 || msg.height()==0) return;
-
-                int w    = static_cast<int>(msg.width());
-                int h    = static_cast<int>(msg.height());
-                int step = msg.step()>0 ? static_cast<int>(msg.step()) : w*3;
-                const uint8_t* data =
-                    reinterpret_cast<const uint8_t*>(msg.data().data());
-
-                static bool first = true;
-                if (first) {
-                    first = false;
-                    std::cout << "[VisionSystem] Image geldi: " << w << "x" << h
-                              << " fmt=" << (int)msg.pixel_format_type()
-                              << " step=" << step << "\n";
-                }
-
-                cv::Mat bgr;
-                switch (msg.pixel_format_type()) {
-                    case gz::msgs::PixelFormatType::RGB_INT8: {
-                        cv::Mat raw(h,w,CV_8UC3,const_cast<uint8_t*>(data),step);
-                        cv::cvtColor(raw, bgr, cv::COLOR_RGB2BGR); break;
-                    }
-                    case gz::msgs::PixelFormatType::RGBA_INT8: {
-                        cv::Mat raw(h,w,CV_8UC4,const_cast<uint8_t*>(data),step);
-                        cv::cvtColor(raw, bgr, cv::COLOR_RGBA2BGR); break;
-                    }
-                    case gz::msgs::PixelFormatType::BGR_INT8: {
-                        cv::Mat raw(h,w,CV_8UC3,const_cast<uint8_t*>(data),step);
-                        bgr = raw.clone(); break;
-                    }
-                    case gz::msgs::PixelFormatType::BGRA_INT8: {
-                        cv::Mat raw(h,w,CV_8UC4,const_cast<uint8_t*>(data),step);
-                        cv::cvtColor(raw, bgr, cv::COLOR_BGRA2BGR); break;
-                    }
-                    default: {
-                        if (msg.data().size() >= (size_t)(w*h*3)) {
-                            cv::Mat raw(h,w,CV_8UC3,const_cast<uint8_t*>(data));
-                            cv::cvtColor(raw, bgr, cv::COLOR_RGB2BGR);
-                        } else return;
-                    }
-                }
-                if (bgr.empty()) return;
-                std::lock_guard<std::mutex> lock(_frame_mutex);
-                _latest_frame = bgr;
-            };
-
-        bool ok = node.Subscribe(topic_name, cb);
-        if (!ok) {
-            std::cerr << "[VisionSystem] Subscribe basarisiz: " << topic_name << "\n";
-            return;
-        }
-        std::cout << "[VisionSystem] Subscribe OK: " << topic_name << "\n";
-
-        while (_running) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        }
+#ifndef HAS_GZ_TRANSPORT
+    std::cerr << "[VisionSystem] GZ transport aktif degil. topic=" << topic_name << "\n";
+    return false;
 #else
-        std::cout << "[VisionSystem] gz-transport yok\n";
-#endif
-    }).detach();
-
+    static gz::transport::Node node;
     std::cout << "[VisionSystem] Subscribe thread basladi: " << topic_name << "\n";
-    return true;
+    bool ok = node.Subscribe(topic_name, &VisionSystem::on_gz_image, this);
+    if (ok) {
+        _gz_mode = true;
+        std::cout << "[VisionSystem] Subscribe OK: " << topic_name << "\n";
+    } else {
+        std::cerr << "[VisionSystem] Subscribe FAIL: " << topic_name << "\n";
+    }
+    return ok;
+#endif
 }
 
-bool VisionSystem::capture_frame(cv::Mat& frame) {
-    if (_gz_mode) {
-        std::lock_guard<std::mutex> lock(_frame_mutex);
-        if (_latest_frame.empty()) return false;
-        frame = _latest_frame.clone();
-        return true;
-    }
-    if (!_cap.isOpened()) return false;
-    return _cap.read(frame);
+void VisionSystem::on_gz_image_raw(const uint8_t* data, int width, int height, int channels) {
+    if (!data || width <= 0 || height <= 0) return;
+    cv::Mat frame;
+    if (channels == 3) {
+        cv::Mat tmp(height, width, CV_8UC3, const_cast<uint8_t*>(data));
+        frame = tmp.clone();
+    } else if (channels == 1) {
+        cv::Mat gray(height, width, CV_8UC1, const_cast<uint8_t*>(data));
+        cv::cvtColor(gray, frame, cv::COLOR_GRAY2BGR);
+    } else { return; }
+    std::lock_guard<std::mutex> lk(_frame_mutex);
+    _latest_frame = frame;
 }
 
 #ifdef HAS_GZ_TRANSPORT
 void VisionSystem::on_gz_image(const gz::msgs::Image& msg) {
-    // Thread içinde direkt handle ediliyor, bu fonksiyon artık kullanılmıyor
-    (void)msg;
+    try {
+        int w = static_cast<int>(msg.width());
+        int h = static_cast<int>(msg.height());
+        if (w <= 0 || h <= 0 || msg.data().empty()) return;
+        cv::Mat bgr;
+        if (msg.pixel_format_type() == gz::msgs::PixelFormatType::RGB_INT8) {
+            cv::Mat rgb(h, w, CV_8UC3, const_cast<char*>(msg.data().data()));
+            cv::cvtColor(rgb, bgr, cv::COLOR_RGB2BGR);
+            bgr = bgr.clone();
+        } else if (msg.pixel_format_type() == gz::msgs::PixelFormatType::BGR_INT8) {
+            cv::Mat tmp(h, w, CV_8UC3, const_cast<char*>(msg.data().data()));
+            bgr = tmp.clone();
+        } else if (msg.pixel_format_type() == gz::msgs::PixelFormatType::L_INT8) {
+            cv::Mat gray(h, w, CV_8UC1, const_cast<char*>(msg.data().data()));
+            cv::cvtColor(gray, bgr, cv::COLOR_GRAY2BGR);
+        } else {
+            if (static_cast<int>(msg.data().size()) >= w * h * 3) {
+                cv::Mat rgb(h, w, CV_8UC3, const_cast<char*>(msg.data().data()));
+                cv::cvtColor(rgb, bgr, cv::COLOR_RGB2BGR);
+                bgr = bgr.clone();
+            } else { return; }
+        }
+        std::lock_guard<std::mutex> lk(_frame_mutex);
+        _latest_frame = bgr;
+    } catch (const std::exception& e) {
+        std::cerr << "[VisionSystem] on_gz_image hata: " << e.what() << "\n";
+    }
 }
 #endif
 
-void VisionSystem::on_gz_image_raw(const uint8_t* data, int w, int h, int ch) {
-    cv::Mat raw(h,w,(ch==4)?CV_8UC4:CV_8UC3,const_cast<uint8_t*>(data));
-    cv::Mat bgr;
-    if (ch==4) cv::cvtColor(raw,bgr,cv::COLOR_RGBA2BGR);
-    else       cv::cvtColor(raw,bgr,cv::COLOR_RGB2BGR);
-    std::lock_guard<std::mutex> lock(_frame_mutex);
-    _latest_frame = bgr;
-}
-
-bool VisionSystem::scan_and_decode(cv::Mat frame, int team_id, Teknofest::QRData& out) {
-    if (frame.empty()) return false;
-    cv::Mat gray;
-    cv::cvtColor(frame, gray, cv::COLOR_BGR2GRAY);
-    cv::equalizeHist(gray, gray);
-    std::vector<cv::Point2f> pts;
-    std::string raw = _qr_detector.detectAndDecode(gray, pts);
-    if (raw.empty()) {
-        cv::Mat big;
-        cv::resize(frame, big, cv::Size(), 2.0, 2.0, cv::INTER_LINEAR);
-        cv::Mat g2; cv::cvtColor(big, g2, cv::COLOR_BGR2GRAY);
-        raw = _qr_detector.detectAndDecode(g2, pts);
+bool VisionSystem::capture_frame(cv::Mat& frame) {
+    if (_gz_mode) {
+        std::lock_guard<std::mutex> lk(_frame_mutex);
+        if (_latest_frame.empty()) return false;
+        frame = _latest_frame.clone();
+        return !frame.empty();
     }
-    if (raw.empty()) return false;
-    std::cout << "[VisionSystem] QR: " << raw.substr(0,60) << "\n";
-    Teknofest::QRData p = parse_qr_json(raw, team_id);
-    if (p.qr_id <= 0) return false;
-    out = p;
+    if (!_cap.isOpened()) return false;
+    cv::Mat tmp;
+    if (!_cap.read(tmp) || tmp.empty()) return false;
+    std::lock_guard<std::mutex> lk(_frame_mutex);
+    _latest_frame = tmp.clone();
+    frame = _latest_frame.clone();
     return true;
 }
 
-static std::string jget(const std::string& j,const std::string& k){
-    auto p=j.find("\""+k+"\"");if(p==std::string::npos)return"";
-    p=j.find(':',p);if(p==std::string::npos)return"";
-    p=j.find_first_not_of(" \t\n\r",p+1);if(p==std::string::npos)return"";
-    if(j[p]=='"'){auto e=j.find('"',p+1);return e==std::string::npos?"":j.substr(p+1,e-p-1);}
-    auto e=j.find_first_of(",}\n",p);auto v=j.substr(p,e-p);
-    while(!v.empty()&&std::isspace(v.back()))v.pop_back();return v;
-}
-static bool  jbool(const std::string& j,const std::string& k){return jget(j,k)=="true";}
-static float jfloat(const std::string& j,const std::string& k){
-    auto s=jget(j,k);if(s.empty()||s=="null")return 0.f;
-    try{return std::stof(s);}catch(...){return 0.f;}}
-static int jint(const std::string& j,const std::string& k){
-    auto s=jget(j,k);if(s.empty()||s=="null")return -1;
-    try{return std::stoi(s);}catch(...){return -1;}}
-static std::string blk(const std::string& j,const std::string& k){
-    auto p=j.find("\""+k+"\"");if(p==std::string::npos)return"";
-    auto b=j.find('{',p);if(b==std::string::npos)return"";
-    int d=0;for(size_t i=b;i<j.size();++i){
-        if(j[i]=='{')++d;else if(j[i]=='}'){--d;if(d==0)return j.substr(b,i-b+1);}}
-    return"";}
+QRData VisionSystem::parse_qr_json(const std::string& json_str, int team_id) {
+    QRData out{};
+    out.qr_id = -1;
+    out.team_id = team_id;
+    out.next_qr_id = -1;
+    out.leave_drone_id = -1;
 
-Teknofest::QRData VisionSystem::parse_qr_json(const std::string& s, int tid) {
-    Teknofest::QRData d; d.team_id=tid; d.qr_id=jint(s,"qr_id");
-    auto qb=blk(s,"sonraki_qr");
-    if(!qb.empty()) d.next_qr_id=jint(qb,"team_"+std::to_string(tid));
-    auto g=blk(s,"gorev"); if(g.empty()) return d;
-    auto fb=blk(g,"formasyon");
-    if(!fb.empty()){d.formation_active=jbool(fb,"aktif");
-        if(d.formation_active){auto t=jget(fb,"tip");
-            if(t=="OKBASI")d.new_formation=Teknofest::FormationType::OKBASI;
-            else if(t=="CIZGI")d.new_formation=Teknofest::FormationType::CIZGI;
-            else if(t=="V")d.new_formation=Teknofest::FormationType::V_TIPI;
-            auto gs=jget(fb,"mesafe");if(!gs.empty()&&gs!="null")
-                try{d.formation_gap=std::stof(gs);}catch(...){}}}
-    auto mb=blk(g,"manevra_pitch_roll");
-    if(!mb.empty()){d.maneuver_active=jbool(mb,"aktif");
-        d.maneuver_pitch_deg=jfloat(mb,"pitch_deg");d.maneuver_roll_deg=jfloat(mb,"roll_deg");}
-    auto ib=blk(g,"irtifa_degisim");
-    if(!ib.empty()){d.altitude_active=jbool(ib,"aktif");d.new_altitude_m=jfloat(ib,"deger");}
-    d.wait_seconds=jfloat(g,"bekleme_suresi_s");
-    auto sb=blk(g,"suruden_ayrilma");if(sb.empty())sb=blk(s,"suruden_ayrilma");
-    if(!sb.empty()){d.separation_active=jbool(sb,"aktif");d.leave_drone_id=jint(sb,"ayrilacak_drone_id");
-        d.landing_color=jget(sb,"hedef_renk");d.separation_wait_s=jfloat(sb,"bekleme_suresi_s");}
-    std::cout<<"[VisionSystem] Parse OK qr_id="<<d.qr_id<<" next="<<d.next_qr_id<<"\n";
-    return d;
+    std::string s = trim(json_str);
+    if (s.empty()) return out;
+
+    if (is_digits_only(s)) {
+        std::cout << "[VisionSystem] Decode oldu ama gorev JSON degil: " << s << "\n";
+        return out;
+    }
+
+    if (!extract_int(s, "qr_id", out.qr_id))
+        extract_int(s, "id", out.qr_id);
+    if (out.qr_id <= 0) return out;
+
+    // Next QR
+    if (!extract_int(s, "n", out.next_qr_id)) {
+        std::string sonraki_obj;
+        if (extract_object(s, "sonraki_qr", sonraki_obj))
+            extract_int(sonraki_obj, "team_" + std::to_string(team_id), out.next_qr_id);
+    }
+
+    // Formation
+    std::string tip;
+    bool form_short = false;
+    if (extract_string(s, "f", tip)) { form_short = true; }
+    else {
+        std::string formasyon_obj;
+        if (extract_object(s, "formasyon", formasyon_obj)) {
+            extract_bool(formasyon_obj, "aktif", out.formation_active);
+            extract_string(formasyon_obj, "tip", tip);
+            if (!extract_float(formasyon_obj, "aralik", out.formation_gap))
+                extract_float(formasyon_obj, "mesafe", out.formation_gap);
+        }
+    }
+    if (!tip.empty()) {
+        out.formation_active = true;
+        tip = upper_copy(tip);
+        if      (tip == "OKBASI")            out.new_formation = FormationType::OKBASI;
+        else if (tip == "CIZGI")             out.new_formation = FormationType::CIZGI;
+        else if (tip == "V" || tip == "V_TIPI") out.new_formation = FormationType::V_TIPI;
+    } else if (form_short) { out.formation_active = true; }
+
+    if (out.formation_gap <= 0.0f)
+        extract_float(s, "g", out.formation_gap);
+
+    // Altitude
+    if (!extract_float(s, "alt", out.new_altitude_m)) {
+        std::string irtifa_obj;
+        if (extract_object(s, "irtifa_degisim", irtifa_obj)) {
+            extract_bool(irtifa_obj, "aktif", out.altitude_active);
+            extract_float(irtifa_obj, "deger", out.new_altitude_m);
+        }
+    } else { out.altitude_active = true; }
+
+    // Wait
+    if (!extract_float(s, "w", out.wait_seconds))
+        extract_float(s, "bekleme_suresi_s", out.wait_seconds);
+
+    // Maneuver
+    bool p_ok = extract_float(s, "p", out.maneuver_pitch_deg);
+    bool r_ok = extract_float(s, "r", out.maneuver_roll_deg);
+    if (p_ok || r_ok) { out.maneuver_active = true; }
+    else {
+        std::string manevra_obj;
+        if (extract_object(s, "manevra_pitch_roll", manevra_obj)) {
+            extract_bool(manevra_obj, "aktif", out.maneuver_active);
+            std::string ps, rs;
+            if (extract_string(manevra_obj, "pitch_deg", ps)) out.maneuver_pitch_deg = std::stof(ps);
+            else extract_float(manevra_obj, "pitch_deg", out.maneuver_pitch_deg);
+            if (extract_string(manevra_obj, "roll_deg", rs)) out.maneuver_roll_deg = std::stof(rs);
+            else extract_float(manevra_obj, "roll_deg", out.maneuver_roll_deg);
+        }
+    }
+
+    // Separation
+    int sep_short = 0;
+    if (extract_int(s, "sep", sep_short)) {
+        out.separation_active = (sep_short != 0);
+        extract_int(s, "d", out.leave_drone_id);
+        extract_string(s, "c", out.landing_color);
+    } else {
+        std::string ayrilma_obj;
+        if (extract_object(s, "suruden_ayrilma", ayrilma_obj)) {
+            extract_bool(ayrilma_obj, "aktif", out.separation_active);
+            extract_int(ayrilma_obj, "ayrilacak_drone_id", out.leave_drone_id);
+            if (!extract_string(ayrilma_obj, "hedef_renk", out.landing_color))
+                extract_string(ayrilma_obj, "renk", out.landing_color);
+            extract_float(ayrilma_obj, "bekleme_suresi_s", out.separation_wait_s);
+        }
+    }
+
+    return out;
 }
 
-Teknofest::QRData VisionSystem::scan_for_qr(cv::Mat f){Teknofest::QRData r;scan_and_decode(f,1,r);return r;}
+bool VisionSystem::scan_and_decode(cv::Mat frame, int team_id, QRData& out) {
+    if (frame.empty()) return false;
+
+    cv::Mat gray;
+    if (frame.channels() == 3)
+        cv::cvtColor(frame, gray, cv::COLOR_BGR2GRAY);
+    else
+        gray = frame.clone();
+
+    // 5 candidate: orijinal, 2x, 4x, Otsu@4x, AdaptiveThreshold@4x
+    std::vector<cv::Mat> candidates;
+    candidates.push_back(gray);
+
+    cv::Mat up2;
+    cv::resize(gray, up2, cv::Size(), 2.0, 2.0, cv::INTER_LINEAR);
+    candidates.push_back(up2);
+
+    cv::Mat up4;
+    cv::resize(gray, up4, cv::Size(), 4.0, 4.0, cv::INTER_LINEAR);
+    candidates.push_back(up4);
+
+    cv::Mat bin_otsu;
+    cv::threshold(up4, bin_otsu, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);
+    candidates.push_back(bin_otsu);
+
+    cv::Mat bin_adapt;
+    cv::adaptiveThreshold(up4, bin_adapt, 255,
+                          cv::ADAPTIVE_THRESH_GAUSSIAN_C,
+                          cv::THRESH_BINARY, 31, 5);
+    candidates.push_back(bin_adapt);
+
+    // emissive_map ile artık kontrast tam - ek sharpening de ekle
+    cv::Mat sharp;
+    cv::Mat kernel = (cv::Mat_<float>(3,3) <<
+         0, -1,  0,
+        -1,  5, -1,
+         0, -1,  0);
+    cv::filter2D(up4, sharp, up4.depth(), kernel);
+    cv::threshold(sharp, sharp, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);
+    candidates.push_back(sharp);
+
+    std::string raw;
+    for (size_t ci = 0; ci < candidates.size(); ++ci) {
+        const auto& cand = candidates[ci];
+        if (cand.empty() || cand.type() != CV_8UC1) continue;
+
+        if (quirc_decode_from_gray(cand, raw) && !raw.empty()) {
+            std::cout << "[VisionSystem] QR decode OK (candidate=" << ci << "): " << raw << "\n";
+            out = parse_qr_json(raw, team_id);
+            std::cout << "[VisionSystem] Parse: qr_id=" << out.qr_id
+                      << " next=" << out.next_qr_id << "\n";
+            return out.qr_id > 0 && out.next_qr_id >= 0;
+        }
+    }
+
+    return false;
+}
+
+QRData VisionSystem::scan_for_qr(cv::Mat frame) {
+    QRData out{};
+    out.qr_id = -1;
+    scan_and_decode(frame, 1, out);
+    return out;
+}
 
 cv::Point3f VisionSystem::detect_landing_pad(cv::Mat frame, std::string color) {
-    if(frame.empty())return{0,0,0};
-    cv::Mat hsv;cv::cvtColor(frame,hsv,cv::COLOR_BGR2HSV);cv::Mat mask;
-    if(color=="kirmizi"){cv::Mat m1,m2;
-        cv::inRange(hsv,cv::Scalar(0,120,70),cv::Scalar(10,255,255),m1);
-        cv::inRange(hsv,cv::Scalar(170,120,70),cv::Scalar(180,255,255),m2);mask=m1|m2;}
-    else if(color=="mavi")cv::inRange(hsv,cv::Scalar(100,150,70),cv::Scalar(130,255,255),mask);
-    else return{0,0,0};
-    cv::Mat k=cv::getStructuringElement(cv::MORPH_ELLIPSE,cv::Size(5,5));
-    cv::morphologyEx(mask,mask,cv::MORPH_CLOSE,k);cv::morphologyEx(mask,mask,cv::MORPH_OPEN,k);
-    std::vector<std::vector<cv::Point>>c;
-    cv::findContours(mask,c,cv::RETR_EXTERNAL,cv::CHAIN_APPROX_SIMPLE);
-    if(c.empty())return{0,0,0};
-    auto it=std::max_element(c.begin(),c.end(),[](const auto&a,const auto&b){return cv::contourArea(a)<cv::contourArea(b);});
-    double area=cv::contourArea(*it);if(area<100.)return{0,0,0};
-    cv::Moments M=cv::moments(*it);if(M.m00==0)return{0,0,0};
-    float cx=M.m10/M.m00,cy=M.m01/M.m00,d=2.f*std::sqrt((float)area/M_PI);
-    return{cx,cy,d>0?(KNOWN_PAD_DIAMETER*FOCAL_LENGTH)/d:0.f};
+    if (frame.empty()) return {-1.f, -1.f, -1.f};
+
+    cv::Mat hsv;
+    cv::cvtColor(frame, hsv, cv::COLOR_BGR2HSV);
+
+    cv::Mat mask;
+    std::string c = color;
+    std::transform(c.begin(), c.end(), c.begin(), [](unsigned char ch){ return std::tolower(ch); });
+
+    if (c == "kirmizi" || c == "red") {
+        cv::Mat m1, m2;
+        cv::inRange(hsv, cv::Scalar(0, 100, 80),   cv::Scalar(10, 255, 255), m1);
+        cv::inRange(hsv, cv::Scalar(170, 100, 80), cv::Scalar(180, 255, 255), m2);
+        mask = m1 | m2;
+    } else if (c == "mavi" || c == "blue") {
+        cv::inRange(hsv, cv::Scalar(100, 100, 80), cv::Scalar(130, 255, 255), mask);
+    } else { return {-1.f, -1.f, -1.f}; }
+
+    std::vector<std::vector<cv::Point>> contours;
+    cv::findContours(mask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+    if (contours.empty()) return {-1.f, -1.f, -1.f};
+
+    auto best = std::max_element(contours.begin(), contours.end(),
+        [](const auto& a, const auto& b){ return cv::contourArea(a) < cv::contourArea(b); });
+
+    cv::Moments mu = cv::moments(*best);
+    if (mu.m00 == 0) return {-1.f, -1.f, -1.f};
+    return { float(mu.m10 / mu.m00), float(mu.m01 / mu.m00), 0.f };
 }

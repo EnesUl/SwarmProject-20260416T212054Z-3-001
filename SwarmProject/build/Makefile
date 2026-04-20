@@ -225,6 +225,102 @@ src/main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
 
+third_party/quirc/decode.o: third_party/quirc/decode.c.o
+.PHONY : third_party/quirc/decode.o
+
+# target to build an object file
+third_party/quirc/decode.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o
+.PHONY : third_party/quirc/decode.c.o
+
+third_party/quirc/decode.i: third_party/quirc/decode.c.i
+.PHONY : third_party/quirc/decode.i
+
+# target to preprocess a source file
+third_party/quirc/decode.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.i
+.PHONY : third_party/quirc/decode.c.i
+
+third_party/quirc/decode.s: third_party/quirc/decode.c.s
+.PHONY : third_party/quirc/decode.s
+
+# target to generate assembly for a file
+third_party/quirc/decode.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.s
+.PHONY : third_party/quirc/decode.c.s
+
+third_party/quirc/identify.o: third_party/quirc/identify.c.o
+.PHONY : third_party/quirc/identify.o
+
+# target to build an object file
+third_party/quirc/identify.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o
+.PHONY : third_party/quirc/identify.c.o
+
+third_party/quirc/identify.i: third_party/quirc/identify.c.i
+.PHONY : third_party/quirc/identify.i
+
+# target to preprocess a source file
+third_party/quirc/identify.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.i
+.PHONY : third_party/quirc/identify.c.i
+
+third_party/quirc/identify.s: third_party/quirc/identify.c.s
+.PHONY : third_party/quirc/identify.s
+
+# target to generate assembly for a file
+third_party/quirc/identify.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.s
+.PHONY : third_party/quirc/identify.c.s
+
+third_party/quirc/quirc.o: third_party/quirc/quirc.c.o
+.PHONY : third_party/quirc/quirc.o
+
+# target to build an object file
+third_party/quirc/quirc.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o
+.PHONY : third_party/quirc/quirc.c.o
+
+third_party/quirc/quirc.i: third_party/quirc/quirc.c.i
+.PHONY : third_party/quirc/quirc.i
+
+# target to preprocess a source file
+third_party/quirc/quirc.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.i
+.PHONY : third_party/quirc/quirc.c.i
+
+third_party/quirc/quirc.s: third_party/quirc/quirc.c.s
+.PHONY : third_party/quirc/quirc.s
+
+# target to generate assembly for a file
+third_party/quirc/quirc.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.s
+.PHONY : third_party/quirc/quirc.c.s
+
+third_party/quirc/version_db.o: third_party/quirc/version_db.c.o
+.PHONY : third_party/quirc/version_db.o
+
+# target to build an object file
+third_party/quirc/version_db.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o
+.PHONY : third_party/quirc/version_db.c.o
+
+third_party/quirc/version_db.i: third_party/quirc/version_db.c.i
+.PHONY : third_party/quirc/version_db.i
+
+# target to preprocess a source file
+third_party/quirc/version_db.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.i
+.PHONY : third_party/quirc/version_db.c.i
+
+third_party/quirc/version_db.s: third_party/quirc/version_db.c.s
+.PHONY : third_party/quirc/version_db.s
+
+# target to generate assembly for a file
+third_party/quirc/version_db.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.s
+.PHONY : third_party/quirc/version_db.c.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -246,6 +342,18 @@ help:
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"
+	@echo "... third_party/quirc/decode.o"
+	@echo "... third_party/quirc/decode.i"
+	@echo "... third_party/quirc/decode.s"
+	@echo "... third_party/quirc/identify.o"
+	@echo "... third_party/quirc/identify.i"
+	@echo "... third_party/quirc/identify.s"
+	@echo "... third_party/quirc/quirc.o"
+	@echo "... third_party/quirc/quirc.i"
+	@echo "... third_party/quirc/quirc.s"
+	@echo "... third_party/quirc/version_db.o"
+	@echo "... third_party/quirc/version_db.i"
+	@echo "... third_party/quirc/version_db.s"
 .PHONY : help
 
 

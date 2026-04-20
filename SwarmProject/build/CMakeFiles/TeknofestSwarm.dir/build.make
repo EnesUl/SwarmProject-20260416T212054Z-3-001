@@ -125,12 +125,72 @@ CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/src/VisionSystem.cpp -o CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.s
 
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o: CMakeFiles/TeknofestSwarm.dir/flags.make
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o: ../third_party/quirc/decode.c
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o: CMakeFiles/TeknofestSwarm.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o -MF CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o.d -o CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o -c /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/decode.c
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/decode.c > CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.i
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/decode.c -o CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.s
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o: CMakeFiles/TeknofestSwarm.dir/flags.make
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o: ../third_party/quirc/identify.c
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o: CMakeFiles/TeknofestSwarm.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o -MF CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o.d -o CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o -c /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/identify.c
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/identify.c > CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.i
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/identify.c -o CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.s
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o: CMakeFiles/TeknofestSwarm.dir/flags.make
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o: ../third_party/quirc/quirc.c
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o: CMakeFiles/TeknofestSwarm.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o -MF CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o.d -o CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o -c /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/quirc.c
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/quirc.c > CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.i
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/quirc.c -o CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.s
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o: CMakeFiles/TeknofestSwarm.dir/flags.make
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o: ../third_party/quirc/version_db.c
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o: CMakeFiles/TeknofestSwarm.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o -MF CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o.d -o CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o -c /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/version_db.c
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/version_db.c > CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.i
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/version_db.c -o CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.s
+
 # Object files for target TeknofestSwarm
 TeknofestSwarm_OBJECTS = \
 "CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o" \
 "CMakeFiles/TeknofestSwarm.dir/src/SwarmMember.cpp.o" \
 "CMakeFiles/TeknofestSwarm.dir/src/SwarmCommander.cpp.o" \
-"CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o"
+"CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o" \
+"CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o" \
+"CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o" \
+"CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o" \
+"CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o"
 
 # External object files for target TeknofestSwarm
 TeknofestSwarm_EXTERNAL_OBJECTS =
@@ -139,6 +199,10 @@ TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o
 TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/src/SwarmMember.cpp.o
 TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/src/SwarmCommander.cpp.o
 TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o
+TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o
+TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o
+TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o
+TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o
 TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/build.make
 TeknofestSwarm: /usr/local/lib/libmavsdk.so.3.10.2
 TeknofestSwarm: /usr/lib/x86_64-linux-gnu/libopencv_stitching.so.4.5.4d
@@ -205,7 +269,7 @@ TeknofestSwarm: /usr/lib/x86_64-linux-gnu/libgz-utils2.so.2.2.1
 TeknofestSwarm: /usr/lib/x86_64-linux-gnu/libuuid.so
 TeknofestSwarm: /usr/lib/x86_64-linux-gnu/libuuid.so
 TeknofestSwarm: CMakeFiles/TeknofestSwarm.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking CXX executable TeknofestSwarm"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Linking CXX executable TeknofestSwarm"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/TeknofestSwarm.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

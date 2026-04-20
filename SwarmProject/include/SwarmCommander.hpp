@@ -63,7 +63,8 @@ private:
     bool _qr_fresh = false;
     Eigen::Vector3d _nav_target{0, 0, -15};
 
-    bool _waiting_rejoin  = false;
+    std::atomic<bool> _waiting_rejoin{false};
+    bool _separation_started = false;
     std::vector<MissionPhase> _task_queue;
     void run_next_task();
 

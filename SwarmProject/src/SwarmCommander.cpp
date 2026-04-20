@@ -97,6 +97,10 @@ void SwarmCommander::tick_takeoff() {
 }
 
 void SwarmCommander::tick_navigate() {
+    std::cout << "[NAV] centroid=(" << _state.centroid.x() << "," 
+              << _state.centroid.y() << ") target=("
+              << _nav_target.x() << "," << _nav_target.y() 
+              << ") dist=" << (_nav_target - _state.centroid).head<2>().norm() << "\n";
 
     _state.yaw = bearing_to(_state.centroid, _nav_target);
 
@@ -112,16 +116,9 @@ void SwarmCommander::tick_navigate() {
 }
 
 void SwarmCommander::tick_at_qr() {
-    push_setpoints();  
+    push_setpoints();  // ← BAŞA TAŞI, her zaman çalışsın
 
-    if (!_qr_fresh) {
-        if (_qr_map.count(_current_qr_id) && _phase_timer > 0.5f) {
-            log("[SIM] QR " + std::to_string(_current_qr_id) + " okunuyor");
-            on_qr_detected(_qr_map.at(_current_qr_id));
-        }
-        return;
-    }
-
+    if (!_qr_fresh) return;
     const QRData& qr = _pending_qr;
 
     if (qr.formation_active) {
@@ -225,7 +222,8 @@ void SwarmCommander::tick_maneuver() {
 }
 
 void SwarmCommander::tick_separation() {
-    if (_phase_timer < 0.1f) {
+    if (!_separation_started) {
+        _separation_started = true;
         const QRData& qr = _pending_qr;
         int sep_id = qr.leave_drone_id;
         _separating_id = sep_id;
@@ -241,9 +239,15 @@ void SwarmCommander::tick_separation() {
         }
 
         Eigen::Vector3d lz = find_landing_zone(qr.landing_color);
-        log("Drone " + std::to_string(sep_id) + " ayrılıyor → " + qr.landing_color);
 
+        log("Drone " + std::to_string(sep_id) + " ayrılıyor → " + qr.landing_color +
+            " hedef=(" + std::to_string(lz.x()) + "," +
+            std::to_string(lz.y()) + "," +
+            std::to_string(lz.z()) + ")");
+
+        _waiting_rejoin = true;   // thread başlamadan ÖNCE set et
         std::thread([sep_member, lz, qr, this]() {
+            sep_member->_takeoff_alt_m = _takeoff_alt;
             sep_member->separate_and_land(lz, qr.separation_wait_s);
             // Bekleme bitti → sürüye katıl
             Eigen::Vector3d rejoin_pos = _state.centroid;
@@ -251,13 +255,12 @@ void SwarmCommander::tick_separation() {
             _waiting_rejoin = false;
             log("Drone " + std::to_string(sep_member->get_id()) + " sürüye katıldı");
         }).detach();
-
-        _waiting_rejoin = true;
     }
 
     push_setpoints();
 
     if (!_waiting_rejoin && _phase_timer > 2.0f) {
+        _separation_started = false;   // sonraki separation için sıfırla
         advance_to_next_qr();
     }
 }
@@ -324,7 +327,15 @@ void SwarmCommander::push_setpoints() {
     Matrix3d R   = get_rotation_matrix();
 
     for (size_t i = 0; i < _members.size(); ++i) {
-        if (!_members[i]->is_airborne() && _phase != MissionPhase::TAKEOFF) continue;
+        if (!_members[i]->is_airborne() && _phase != MissionPhase::TAKEOFF) {
+            continue;
+        }
+
+        // AYRILAN drone'a suru setpoint'i basma
+        if (_waiting_rejoin && _members[i]->get_id() == _separating_id) {
+            continue;
+        }
+
         Eigen::Vector3d offset = (i < offsets.size()) ? offsets[i] : Vector3d::Zero();
         Eigen::Vector3d target = _state.centroid + R * offset;
         _members[i]->update_target(target, _state.yaw);
@@ -361,11 +372,10 @@ std::vector<Eigen::Vector3d> SwarmCommander::get_formation_offsets(FormationType
         case FormationType::CIZGI:
             // Sartname Sekil 3c: tum dronlar yan yana cizgi
             // 3 drone: [0]=-g/1, [1]=0, [2]=+g (yan eksen)
-            for (int i = 0; i < n; ++i) {
-                float pos = (i - (n - 1) / 2.0f) * g;
-                o.push_back({0.0f, pos, 0.0f});
-            }
-            break;
+        o.push_back({0.0f,  0.0f, 0.0f});  // drone0: merkez
+        o.push_back({0.0f, -g,   0.0f});   // drone1: sol
+        o.push_back({0.0f, +g,   0.0f});   // drone2: sağ
+        break;
 
         default:
             for (int i = 0; i < n; ++i) o.push_back({0.0f, 0.0f, 0.0f});
@@ -411,9 +421,15 @@ float SwarmCommander::bearing_to(const Eigen::Vector3d& from,
 }
 
 Eigen::Vector3d SwarmCommander::find_landing_zone(const std::string& color) const {
-    for (auto& lz : _landing_zones) {
-        if (lz.color == color) return lz.position_ned;
+    for (const auto& lz : _landing_zones) {
+        if (lz.color == color) {
+            return lz.position_ned;
+        }
     }
+
+    std::cerr << "[Commander] UYARI: Landing zone bulunamadi for color=" << color
+              << ", fallback kullaniliyor\n";
+
     return _state.centroid + Vector3d(10, 0, 0);
 }
 
@@ -435,6 +451,9 @@ void SwarmCommander::advance_to_next_qr() {
 }
 
 void SwarmCommander::transition(MissionPhase next, float duration_s) {
+    if (next == MissionPhase::DRONE_SEPARATION) {
+        _separation_started = false;
+    }
     _phase          = next;
     _phase_timer    = 0.0f;
     _phase_duration = duration_s;

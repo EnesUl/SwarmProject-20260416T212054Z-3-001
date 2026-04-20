@@ -626,8 +626,19 @@ CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o: \
  /usr/include/gz/msgs10/gz/msgs/details/header.pb.h \
  /usr/include/gz/msgs10/gz/msgs/time.pb.h \
  /usr/include/gz/msgs10/gz/msgs/details/time.pb.h \
- /usr/include/c++/11/thread /usr/include/c++/11/bits/std_thread.h \
- /usr/include/c++/11/bits/this_thread_sleep.h \
+ /usr/include/c++/11/regex /usr/include/c++/11/bitset \
+ /usr/include/c++/11/stack /usr/include/c++/11/bits/stl_stack.h \
+ /usr/include/c++/11/bits/regex_constants.h \
+ /usr/include/c++/11/bits/regex_error.h \
+ /usr/include/c++/11/bits/regex_automaton.h \
+ /usr/include/c++/11/bits/regex_automaton.tcc \
+ /usr/include/c++/11/bits/regex_scanner.h \
+ /usr/include/c++/11/bits/regex_scanner.tcc \
+ /usr/include/c++/11/bits/regex_compiler.h \
+ /usr/include/c++/11/bits/regex_compiler.tcc \
+ /usr/include/c++/11/bits/regex.h /usr/include/c++/11/bits/regex.tcc \
+ /usr/include/c++/11/bits/regex_executor.h \
+ /usr/include/c++/11/bits/regex_executor.tcc \
  /usr/include/gz/transport13/gz/transport/Node.hh \
  /usr/include/c++/11/optional \
  /usr/include/gz/transport13/gz/transport/AdvertiseOptions.hh \
@@ -636,6 +647,8 @@ CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o: \
  /usr/include/gz/transport13/gz/transport/detail/Export.hh \
  /usr/include/gz/transport13/gz/transport/NodeOptions.hh \
  /usr/include/gz/transport13/gz/transport/NodeShared.hh \
+ /usr/include/c++/11/thread /usr/include/c++/11/bits/std_thread.h \
+ /usr/include/c++/11/bits/this_thread_sleep.h \
  /usr/include/gz/transport13/gz/transport/HandlerStorage.hh \
  /usr/include/gz/transport13/gz/transport/TransportTypes.hh \
  /usr/include/gz/transport13/gz/transport/Publisher.hh \
@@ -667,4 +680,5 @@ CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o: \
  /usr/include/gz/transport13/gz/transport/TopicUtils.hh \
  /usr/include/gz/transport13/gz/transport/detail/Node.hh \
  /usr/include/gz/msgs10/gz/msgs/empty.pb.h \
- /usr/include/gz/msgs10/gz/msgs/details/empty.pb.h
+ /usr/include/gz/msgs10/gz/msgs/details/empty.pb.h \
+ /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/quirc.h

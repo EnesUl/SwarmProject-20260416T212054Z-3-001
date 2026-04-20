@@ -81,12 +81,12 @@ clean: CMakeFiles/TeknofestSwarm.dir/clean
 CMakeFiles/TeknofestSwarm.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TeknofestSwarm.dir/build.make CMakeFiles/TeknofestSwarm.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles --progress-num=1,2,3,4,5 "Built target TeknofestSwarm"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9 "Built target TeknofestSwarm"
 .PHONY : CMakeFiles/TeknofestSwarm.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/TeknofestSwarm.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles 5
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles 9
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/TeknofestSwarm.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles 0
 .PHONY : CMakeFiles/TeknofestSwarm.dir/rule

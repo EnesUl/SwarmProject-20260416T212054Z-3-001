@@ -23,7 +23,6 @@ public:
 
     Eigen::Vector3d get_position_ned() const;
     double distance_to_target() const;
-
     bool is_at_target(double threshold_m = 0.5) const;
 
     int get_id() const { return _id; }
@@ -33,12 +32,12 @@ public:
     bool takeoff(float altitude_m);
 
     bool separate_and_land(const Eigen::Vector3d& lz_ned, float wait_s);
-
     bool rejoin_swarm(const Eigen::Vector3d& swarm_center, float alt_m);
 
     bool is_airborne() const;
-
     bool wait_until_ready(int timeout_sec = 120);
+
+    float _takeoff_alt_m = 0.0f;  // For separate_and_land re-joining
 
 private:
     int _id;
@@ -51,8 +50,8 @@ private:
     float           _target_yaw_deg = 0.0f;
 
     mutable Eigen::Vector3d _current_ned{0, 0, 0};
-
     std::atomic<State> _state{State::IDLE};
 
     void _setup_telemetry_callbacks();
+    bool _prime_offboard_stream(int repeat = 40, int delay_ms = 50);
 };

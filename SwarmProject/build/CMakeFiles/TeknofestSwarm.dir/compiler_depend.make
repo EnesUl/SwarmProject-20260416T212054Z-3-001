@@ -2163,9 +2163,22 @@ CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o: ../src/VisionSystem.cpp \
   /usr/include/gz/msgs10/gz/msgs/details/header.pb.h \
   /usr/include/gz/msgs10/gz/msgs/time.pb.h \
   /usr/include/gz/msgs10/gz/msgs/details/time.pb.h \
-  /usr/include/c++/11/thread \
-  /usr/include/c++/11/bits/std_thread.h \
-  /usr/include/c++/11/bits/this_thread_sleep.h \
+  /usr/include/c++/11/regex \
+  /usr/include/c++/11/bitset \
+  /usr/include/c++/11/stack \
+  /usr/include/c++/11/bits/stl_stack.h \
+  /usr/include/c++/11/bits/regex_constants.h \
+  /usr/include/c++/11/bits/regex_error.h \
+  /usr/include/c++/11/bits/regex_automaton.h \
+  /usr/include/c++/11/bits/regex_automaton.tcc \
+  /usr/include/c++/11/bits/regex_scanner.h \
+  /usr/include/c++/11/bits/regex_scanner.tcc \
+  /usr/include/c++/11/bits/regex_compiler.h \
+  /usr/include/c++/11/bits/regex_compiler.tcc \
+  /usr/include/c++/11/bits/regex.h \
+  /usr/include/c++/11/bits/regex.tcc \
+  /usr/include/c++/11/bits/regex_executor.h \
+  /usr/include/c++/11/bits/regex_executor.tcc \
   /usr/include/gz/transport13/gz/transport/Node.hh \
   /usr/include/c++/11/optional \
   /usr/include/gz/transport13/gz/transport/AdvertiseOptions.hh \
@@ -2174,6 +2187,9 @@ CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o: ../src/VisionSystem.cpp \
   /usr/include/gz/transport13/gz/transport/detail/Export.hh \
   /usr/include/gz/transport13/gz/transport/NodeOptions.hh \
   /usr/include/gz/transport13/gz/transport/NodeShared.hh \
+  /usr/include/c++/11/thread \
+  /usr/include/c++/11/bits/std_thread.h \
+  /usr/include/c++/11/bits/this_thread_sleep.h \
   /usr/include/gz/transport13/gz/transport/HandlerStorage.hh \
   /usr/include/gz/transport13/gz/transport/TransportTypes.hh \
   /usr/include/gz/transport13/gz/transport/Publisher.hh \
@@ -2206,7 +2222,8 @@ CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o: ../src/VisionSystem.cpp \
   /usr/include/gz/transport13/gz/transport/TopicUtils.hh \
   /usr/include/gz/transport13/gz/transport/detail/Node.hh \
   /usr/include/gz/msgs10/gz/msgs/empty.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/details/empty.pb.h
+  /usr/include/gz/msgs10/gz/msgs/details/empty.pb.h \
+  ../third_party/quirc/quirc.h
 
 CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
   /usr/include/stdc-predef.h \
@@ -2752,33 +2769,30 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
   /usr/include/x86_64-linux-gnu/bits/types/struct_sigstack.h \
   /usr/include/x86_64-linux-gnu/bits/sigthread.h \
   /usr/include/x86_64-linux-gnu/bits/signal_ext.h \
-  /usr/include/gz/transport13/gz/transport/Node.hh \
-  /usr/include/c++/11/algorithm \
-  /usr/include/c++/11/pstl/glue_algorithm_defs.h \
-  /usr/include/c++/11/mutex \
-  /usr/include/c++/11/bits/std_mutex.h \
-  /usr/include/c++/11/bits/unique_lock.h \
-  /usr/include/c++/11/unordered_set \
-  /usr/include/c++/11/bits/unordered_set.h \
-  /usr/include/gz/transport13/gz/transport/AdvertiseOptions.hh \
-  /usr/include/gz/transport13/gz/transport/config.hh \
-  /usr/include/gz/transport13/gz/transport/Export.hh \
-  /usr/include/gz/transport13/gz/transport/detail/Export.hh \
-  /usr/include/gz/transport13/gz/transport/NodeOptions.hh \
-  /usr/include/gz/transport13/gz/transport/NodeShared.hh \
-  /usr/include/google/protobuf/message.h \
-  /usr/include/google/protobuf/stubs/casts.h \
-  /usr/include/google/protobuf/stubs/common.h \
   /usr/include/c++/11/set \
   /usr/include/c++/11/bits/stl_set.h \
   /usr/include/c++/11/bits/stl_multiset.h \
-  /usr/include/google/protobuf/stubs/port.h \
-  /usr/include/assert.h \
-  /usr/include/c++/11/stdlib.h \
+  /usr/include/c++/11/atomic \
+  /usr/include/c++/11/mutex \
+  /usr/include/c++/11/bits/std_mutex.h \
+  /usr/include/c++/11/bits/unique_lock.h \
+  /usr/include/c++/11/algorithm \
+  /usr/include/c++/11/pstl/glue_algorithm_defs.h \
+  /usr/include/opencv4/opencv2/opencv.hpp \
+  /usr/include/opencv4/opencv2/opencv_modules.hpp \
+  /usr/include/opencv4/opencv2/core.hpp \
+  /usr/include/opencv4/opencv2/core/cvdef.h \
+  /usr/include/opencv4/opencv2/core/version.hpp \
+  /usr/include/opencv4/opencv2/core/hal/interface.h \
   /usr/include/c++/11/cstddef \
-  /usr/include/google/protobuf/stubs/platform_macros.h \
-  /usr/include/google/protobuf/port_def.inc \
-  /usr/include/x86_64-linux-gnu/sys/param.h \
+  /usr/include/opencv4/opencv2/core/cv_cpu_dispatch.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/emmintrin.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/xmmintrin.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/mmintrin.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/mm_malloc.h \
+  /usr/include/c++/11/stdlib.h \
+  /usr/include/opencv4/opencv2/core/base.hpp \
+  /usr/include/c++/11/climits \
   /usr/lib/gcc/x86_64-linux-gnu/11/include/limits.h \
   /usr/lib/gcc/x86_64-linux-gnu/11/include/syslimits.h \
   /usr/include/limits.h \
@@ -2788,97 +2802,126 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
   /usr/include/x86_64-linux-gnu/bits/posix2_lim.h \
   /usr/include/x86_64-linux-gnu/bits/xopen_lim.h \
   /usr/include/x86_64-linux-gnu/bits/uio_lim.h \
-  /usr/include/x86_64-linux-gnu/bits/param.h \
-  /usr/include/linux/param.h \
-  /usr/include/x86_64-linux-gnu/asm/param.h \
-  /usr/include/asm-generic/param.h \
-  /usr/include/byteswap.h \
-  /usr/include/google/protobuf/port_undef.inc \
-  /usr/include/google/protobuf/stubs/macros.h \
-  /usr/include/google/protobuf/arena.h \
-  /usr/include/google/protobuf/arena_impl.h \
-  /usr/include/c++/11/atomic \
-  /usr/include/google/protobuf/stubs/logging.h \
-  /usr/include/google/protobuf/port.h \
-  /usr/include/google/protobuf/descriptor.h \
-  /usr/include/google/protobuf/stubs/mutex.h \
-  /usr/include/google/protobuf/stubs/once.h \
-  /usr/include/google/protobuf/generated_message_reflection.h \
-  /usr/include/google/protobuf/generated_enum_reflection.h \
-  /usr/include/google/protobuf/generated_enum_util.h \
-  /usr/include/google/protobuf/message_lite.h \
-  /usr/include/c++/11/climits \
-  /usr/include/google/protobuf/io/coded_stream.h \
+  /usr/include/opencv4/opencv2/core/cvstd.hpp \
   /usr/include/c++/11/cstring \
-  /usr/include/google/protobuf/stubs/strutil.h \
-  /usr/include/google/protobuf/stubs/stringpiece.h \
-  /usr/include/google/protobuf/stubs/hash.h \
-  /usr/include/google/protobuf/metadata_lite.h \
-  /usr/include/google/protobuf/unknown_field_set.h \
-  /usr/include/google/protobuf/parse_context.h \
-  /usr/include/google/protobuf/io/zero_copy_stream.h \
-  /usr/include/google/protobuf/arenastring.h \
-  /usr/include/google/protobuf/stubs/fastmem.h \
-  /usr/include/google/protobuf/implicit_weak_message.h \
-  /usr/include/google/protobuf/repeated_field.h \
-  /usr/include/c++/11/iterator \
-  /usr/include/c++/11/bits/stream_iterator.h \
-  /usr/include/google/protobuf/wire_format_lite.h \
-  /usr/include/google/protobuf/io/zero_copy_stream_impl_lite.h \
-  /usr/include/google/protobuf/stubs/callback.h \
-  /usr/include/google/protobuf/stubs/stl_util.h \
-  /usr/include/gz/transport13/gz/transport/HandlerStorage.hh \
-  /usr/include/gz/transport13/gz/transport/TransportTypes.hh \
-  /usr/include/gz/transport13/gz/transport/Publisher.hh \
-  /usr/include/gz/msgs10/gz/msgs/discovery.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/Export.hh \
-  /usr/include/gz/msgs10/gz/msgs/detail/Export.hh \
-  /usr/include/gz/msgs10/gz/msgs/details/discovery.pb.h \
-  /usr/include/google/protobuf/generated_message_table_driven.h \
-  /usr/include/google/protobuf/map.h \
-  /usr/include/google/protobuf/map_type_handler.h \
-  /usr/include/google/protobuf/map_entry_lite.h \
-  /usr/include/google/protobuf/generated_message_util.h \
-  /usr/include/google/protobuf/any.h \
-  /usr/include/google/protobuf/has_bits.h \
-  /usr/include/google/protobuf/map_field_lite.h \
-  /usr/include/google/protobuf/inlined_string_field.h \
-  /usr/include/google/protobuf/extension_set.h \
-  /usr/include/c++/11/cassert \
-  /usr/include/gz/msgs10/gz/msgs/header.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/details/header.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/time.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/details/time.pb.h \
-  /usr/include/gz/transport13/gz/transport/RepHandler.hh \
-  /usr/include/gz/transport13/gz/transport/Uuid.hh \
-  /usr/include/uuid/uuid.h \
-  /usr/include/x86_64-linux-gnu/sys/time.h \
-  /usr/include/gz/transport13/gz/transport/ReqHandler.hh \
-  /usr/include/c++/11/condition_variable \
-  /usr/include/gz/transport13/gz/transport/SubscriptionHandler.hh \
-  /usr/include/gz/msgs10/gz/msgs/Factory.hh \
-  /usr/include/gz/msgs10/gz/msgs/config.hh \
-  /usr/include/gz/msgs10/gz/msgs/MessageFactory.hh \
-  /usr/include/gz/msgs10/gz/msgs/detail/dynamic_message_cast.hh \
-  /usr/include/gz/utils2/gz/utils/ImplPtr.hh \
-  /usr/include/gz/utils2/gz/utils/detail/DefaultOps.hh \
-  /usr/include/gz/utils2/gz/utils/SuppressWarning.hh \
-  /usr/include/gz/utils2/gz/utils/detail/SuppressWarning.hh \
-  /usr/include/gz/utils2/gz/utils/Export.hh \
-  /usr/include/gz/utils2/gz/utils/detail/Export.hh \
-  /usr/include/gz/utils2/gz/utils/detail/ImplPtr.hh \
-  /usr/include/gz/transport13/gz/transport/MessageInfo.hh \
-  /usr/include/gz/transport13/gz/transport/SubscribeOptions.hh \
-  /usr/include/gz/transport13/gz/transport/TopicStorage.hh \
-  /usr/include/gz/transport13/gz/transport/TopicStatistics.hh \
-  /usr/include/gz/msgs10/gz/msgs/statistic.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/details/statistic.pb.h \
-  /usr/include/gz/transport13/gz/transport/TopicUtils.hh \
-  /usr/include/gz/transport13/gz/transport/detail/Node.hh \
-  /usr/include/gz/msgs10/gz/msgs/empty.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/details/empty.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/image.pb.h \
-  /usr/include/gz/msgs10/gz/msgs/details/image.pb.h \
+  /usr/include/opencv4/opencv2/core/cvstd_wrapper.hpp \
+  /usr/include/opencv4/opencv2/core/neon_utils.hpp \
+  /usr/include/opencv4/opencv2/core/vsx_utils.hpp \
+  /usr/include/assert.h \
+  /usr/include/opencv4/opencv2/core/check.hpp \
+  /usr/include/opencv4/opencv2/core/traits.hpp \
+  /usr/include/opencv4/opencv2/core/matx.hpp \
+  /usr/include/opencv4/opencv2/core/saturate.hpp \
+  /usr/include/opencv4/opencv2/core/fast_math.hpp \
+  /usr/include/opencv4/opencv2/core/types.hpp \
+  /usr/include/c++/11/cfloat \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/float.h \
+  /usr/include/opencv4/opencv2/core/mat.hpp \
+  /usr/include/opencv4/opencv2/core/bufferpool.hpp \
+  /usr/include/opencv4/opencv2/core/mat.inl.hpp \
+  /usr/include/opencv4/opencv2/core/persistence.hpp \
+  /usr/include/opencv4/opencv2/core/operations.hpp \
+  /usr/include/opencv4/opencv2/core/cvstd.inl.hpp \
+  /usr/include/c++/11/complex \
+  /usr/include/opencv4/opencv2/core/utility.hpp \
+  /usr/include/opencv4/opencv2/core/optim.hpp \
+  /usr/include/opencv4/opencv2/core/ovx.hpp \
+  /usr/include/opencv4/opencv2/core/cvdef.h \
+  /usr/include/opencv4/opencv2/calib3d.hpp \
+  /usr/include/opencv4/opencv2/features2d.hpp \
+  /usr/include/opencv4/opencv2/flann/miniflann.hpp \
+  /usr/include/opencv4/opencv2/flann/defines.h \
+  /usr/include/opencv4/opencv2/flann/config.h \
+  /usr/include/opencv4/opencv2/core/affine.hpp \
+  /usr/include/opencv4/opencv2/dnn.hpp \
+  /usr/include/opencv4/opencv2/dnn/dnn.hpp \
+  /usr/include/opencv4/opencv2/core/async.hpp \
+  /usr/include/opencv4/opencv2/dnn/version.hpp \
+  /usr/include/opencv4/opencv2/dnn/dict.hpp \
+  /usr/include/opencv4/opencv2/dnn/layer.hpp \
+  /usr/include/opencv4/opencv2/dnn/dnn.inl.hpp \
+  /usr/include/opencv4/opencv2/dnn/utils/inference_engine.hpp \
+  /usr/include/opencv4/opencv2/dnn/dnn.hpp \
+  /usr/include/opencv4/opencv2/flann.hpp \
+  /usr/include/opencv4/opencv2/flann/flann_base.hpp \
+  /usr/include/opencv4/opencv2/flann/general.h \
+  /usr/include/opencv4/opencv2/flann/matrix.h \
+  /usr/include/opencv4/opencv2/flann/params.h \
+  /usr/include/opencv4/opencv2/flann/any.h \
+  /usr/include/opencv4/opencv2/flann/defines.h \
+  /usr/include/opencv4/opencv2/flann/saving.h \
+  /usr/include/opencv4/opencv2/flann/nn_index.h \
+  /usr/include/opencv4/opencv2/flann/result_set.h \
+  /usr/include/opencv4/opencv2/flann/all_indices.h \
+  /usr/include/opencv4/opencv2/flann/kdtree_index.h \
+  /usr/include/opencv4/opencv2/flann/dynamic_bitset.h \
+  /usr/include/opencv4/opencv2/flann/dist.h \
+  /usr/include/opencv4/opencv2/flann/heap.h \
+  /usr/include/opencv4/opencv2/flann/allocator.h \
+  /usr/include/opencv4/opencv2/flann/random.h \
+  /usr/include/opencv4/opencv2/flann/kdtree_single_index.h \
+  /usr/include/opencv4/opencv2/flann/kmeans_index.h \
+  /usr/include/opencv4/opencv2/flann/logger.h \
+  /usr/include/opencv4/opencv2/flann/composite_index.h \
+  /usr/include/opencv4/opencv2/flann/linear_index.h \
+  /usr/include/opencv4/opencv2/flann/hierarchical_clustering_index.h \
+  /usr/include/opencv4/opencv2/flann/lsh_index.h \
+  /usr/include/opencv4/opencv2/flann/lsh_table.h \
+  /usr/include/c++/11/iomanip \
+  /usr/include/c++/11/locale \
+  /usr/include/c++/11/bits/locale_facets_nonio.h \
+  /usr/include/x86_64-linux-gnu/c++/11/bits/time_members.h \
+  /usr/include/x86_64-linux-gnu/c++/11/bits/messages_members.h \
+  /usr/include/libintl.h \
+  /usr/include/c++/11/bits/codecvt.h \
+  /usr/include/c++/11/bits/locale_facets_nonio.tcc \
+  /usr/include/c++/11/bits/locale_conv.h \
+  /usr/include/c++/11/bits/quoted_string.h \
+  /usr/include/opencv4/opencv2/flann/autotuned_index.h \
+  /usr/include/opencv4/opencv2/flann/ground_truth.h \
+  /usr/include/opencv4/opencv2/flann/index_testing.h \
+  /usr/include/opencv4/opencv2/flann/timer.h \
+  /usr/include/opencv4/opencv2/flann/sampling.h \
+  /usr/include/opencv4/opencv2/highgui.hpp \
+  /usr/include/opencv4/opencv2/imgcodecs.hpp \
+  /usr/include/opencv4/opencv2/videoio.hpp \
+  /usr/include/opencv4/opencv2/imgproc.hpp \
+  /usr/include/opencv4/opencv2/imgproc/segmentation.hpp \
+  /usr/include/opencv4/opencv2/ml.hpp \
+  /usr/include/opencv4/opencv2/ml/ml.inl.hpp \
+  /usr/include/opencv4/opencv2/objdetect.hpp \
+  /usr/include/opencv4/opencv2/objdetect/detection_based_tracker.hpp \
+  /usr/include/opencv4/opencv2/objdetect/face.hpp \
+  /usr/include/opencv4/opencv2/photo.hpp \
+  /usr/include/opencv4/opencv2/stitching.hpp \
+  /usr/include/opencv4/opencv2/stitching/warpers.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/warpers.hpp \
+  /usr/include/opencv4/opencv2/core/cuda.hpp \
+  /usr/include/opencv4/opencv2/core/cuda_types.hpp \
+  /usr/include/opencv4/opencv2/core/cuda.inl.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/warpers_inl.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/warpers.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/matchers.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/motion_estimators.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/matchers.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/util.hpp \
+  /usr/include/c++/11/list \
+  /usr/include/c++/11/bits/stl_list.h \
+  /usr/include/c++/11/bits/list.tcc \
+  /usr/include/opencv4/opencv2/stitching/detail/util_inl.hpp \
+  /usr/include/c++/11/queue \
+  /usr/include/c++/11/deque \
+  /usr/include/c++/11/bits/stl_deque.h \
+  /usr/include/c++/11/bits/deque.tcc \
+  /usr/include/c++/11/bits/stl_queue.h \
+  /usr/include/opencv4/opencv2/stitching/detail/camera.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/exposure_compensate.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/seam_finders.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/blenders.hpp \
+  /usr/include/opencv4/opencv2/stitching/detail/camera.hpp \
+  /usr/include/opencv4/opencv2/video.hpp \
+  /usr/include/opencv4/opencv2/video/tracking.hpp \
+  /usr/include/opencv4/opencv2/video/background_segm.hpp \
   ../include/SwarmCommander.hpp \
   ../include/Common.hpp \
   /usr/include/eigen3/Eigen/Dense \
@@ -2886,12 +2929,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
   /usr/include/eigen3/Eigen/src/Core/util/DisableStupidWarnings.h \
   /usr/include/eigen3/Eigen/src/Core/util/Macros.h \
   /usr/include/eigen3/Eigen/src/Core/util/ConfigureVectorization.h \
-  /usr/lib/gcc/x86_64-linux-gnu/11/include/mmintrin.h \
-  /usr/lib/gcc/x86_64-linux-gnu/11/include/emmintrin.h \
-  /usr/lib/gcc/x86_64-linux-gnu/11/include/xmmintrin.h \
-  /usr/lib/gcc/x86_64-linux-gnu/11/include/mm_malloc.h \
-  /usr/include/c++/11/complex \
   /usr/include/eigen3/Eigen/src/Core/util/MKL_support.h \
+  /usr/include/c++/11/cassert \
   /usr/include/eigen3/Eigen/src/Core/util/Constants.h \
   /usr/include/eigen3/Eigen/src/Core/util/Meta.h \
   /usr/include/eigen3/Eigen/src/Core/util/ForwardDeclarations.h \
@@ -3082,131 +3121,311 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
   /usr/local/include/mavsdk/plugins/offboard/offboard.h \
   /usr/local/include/mavsdk/plugins/telemetry/telemetry.h \
   ../include/VisionSystem.hpp \
-  /usr/include/opencv4/opencv2/opencv.hpp \
-  /usr/include/opencv4/opencv2/opencv_modules.hpp \
-  /usr/include/opencv4/opencv2/core.hpp \
-  /usr/include/opencv4/opencv2/core/cvdef.h \
-  /usr/include/opencv4/opencv2/core/version.hpp \
-  /usr/include/opencv4/opencv2/core/hal/interface.h \
-  /usr/include/opencv4/opencv2/core/cv_cpu_dispatch.h \
-  /usr/include/opencv4/opencv2/core/base.hpp \
-  /usr/include/opencv4/opencv2/core/cvstd.hpp \
-  /usr/include/opencv4/opencv2/core/cvstd_wrapper.hpp \
-  /usr/include/opencv4/opencv2/core/neon_utils.hpp \
-  /usr/include/opencv4/opencv2/core/vsx_utils.hpp \
-  /usr/include/opencv4/opencv2/core/check.hpp \
-  /usr/include/opencv4/opencv2/core/traits.hpp \
-  /usr/include/opencv4/opencv2/core/matx.hpp \
-  /usr/include/opencv4/opencv2/core/saturate.hpp \
-  /usr/include/opencv4/opencv2/core/fast_math.hpp \
-  /usr/include/opencv4/opencv2/core/types.hpp \
-  /usr/include/c++/11/cfloat \
-  /usr/lib/gcc/x86_64-linux-gnu/11/include/float.h \
-  /usr/include/opencv4/opencv2/core/mat.hpp \
-  /usr/include/opencv4/opencv2/core/bufferpool.hpp \
-  /usr/include/opencv4/opencv2/core/mat.inl.hpp \
-  /usr/include/opencv4/opencv2/core/persistence.hpp \
-  /usr/include/opencv4/opencv2/core/operations.hpp \
-  /usr/include/opencv4/opencv2/core/cvstd.inl.hpp \
-  /usr/include/opencv4/opencv2/core/utility.hpp \
-  /usr/include/opencv4/opencv2/core/optim.hpp \
-  /usr/include/opencv4/opencv2/core/ovx.hpp \
-  /usr/include/opencv4/opencv2/core/cvdef.h \
-  /usr/include/opencv4/opencv2/calib3d.hpp \
-  /usr/include/opencv4/opencv2/features2d.hpp \
-  /usr/include/opencv4/opencv2/flann/miniflann.hpp \
-  /usr/include/opencv4/opencv2/flann/defines.h \
-  /usr/include/opencv4/opencv2/flann/config.h \
-  /usr/include/opencv4/opencv2/core/affine.hpp \
-  /usr/include/opencv4/opencv2/dnn.hpp \
-  /usr/include/opencv4/opencv2/dnn/dnn.hpp \
-  /usr/include/opencv4/opencv2/core/async.hpp \
-  /usr/include/opencv4/opencv2/dnn/version.hpp \
-  /usr/include/opencv4/opencv2/dnn/dict.hpp \
-  /usr/include/opencv4/opencv2/dnn/layer.hpp \
-  /usr/include/opencv4/opencv2/dnn/dnn.inl.hpp \
-  /usr/include/opencv4/opencv2/dnn/utils/inference_engine.hpp \
-  /usr/include/opencv4/opencv2/dnn/dnn.hpp \
-  /usr/include/opencv4/opencv2/flann.hpp \
-  /usr/include/opencv4/opencv2/flann/flann_base.hpp \
-  /usr/include/opencv4/opencv2/flann/general.h \
-  /usr/include/opencv4/opencv2/flann/matrix.h \
-  /usr/include/opencv4/opencv2/flann/params.h \
-  /usr/include/opencv4/opencv2/flann/any.h \
-  /usr/include/opencv4/opencv2/flann/defines.h \
-  /usr/include/opencv4/opencv2/flann/saving.h \
-  /usr/include/opencv4/opencv2/flann/nn_index.h \
-  /usr/include/opencv4/opencv2/flann/result_set.h \
-  /usr/include/opencv4/opencv2/flann/all_indices.h \
-  /usr/include/opencv4/opencv2/flann/kdtree_index.h \
-  /usr/include/opencv4/opencv2/flann/dynamic_bitset.h \
-  /usr/include/opencv4/opencv2/flann/dist.h \
-  /usr/include/opencv4/opencv2/flann/heap.h \
-  /usr/include/opencv4/opencv2/flann/allocator.h \
-  /usr/include/opencv4/opencv2/flann/random.h \
-  /usr/include/opencv4/opencv2/flann/kdtree_single_index.h \
-  /usr/include/opencv4/opencv2/flann/kmeans_index.h \
-  /usr/include/opencv4/opencv2/flann/logger.h \
-  /usr/include/opencv4/opencv2/flann/composite_index.h \
-  /usr/include/opencv4/opencv2/flann/linear_index.h \
-  /usr/include/opencv4/opencv2/flann/hierarchical_clustering_index.h \
-  /usr/include/opencv4/opencv2/flann/lsh_index.h \
-  /usr/include/opencv4/opencv2/flann/lsh_table.h \
-  /usr/include/c++/11/iomanip \
-  /usr/include/c++/11/locale \
-  /usr/include/c++/11/bits/locale_facets_nonio.h \
-  /usr/include/x86_64-linux-gnu/c++/11/bits/time_members.h \
-  /usr/include/x86_64-linux-gnu/c++/11/bits/messages_members.h \
-  /usr/include/libintl.h \
-  /usr/include/c++/11/bits/codecvt.h \
-  /usr/include/c++/11/bits/locale_facets_nonio.tcc \
-  /usr/include/c++/11/bits/locale_conv.h \
-  /usr/include/c++/11/bits/quoted_string.h \
-  /usr/include/opencv4/opencv2/flann/autotuned_index.h \
-  /usr/include/opencv4/opencv2/flann/ground_truth.h \
-  /usr/include/opencv4/opencv2/flann/index_testing.h \
-  /usr/include/opencv4/opencv2/flann/timer.h \
-  /usr/include/opencv4/opencv2/flann/sampling.h \
-  /usr/include/opencv4/opencv2/highgui.hpp \
-  /usr/include/opencv4/opencv2/imgcodecs.hpp \
-  /usr/include/opencv4/opencv2/videoio.hpp \
-  /usr/include/opencv4/opencv2/imgproc.hpp \
-  /usr/include/opencv4/opencv2/imgproc/segmentation.hpp \
-  /usr/include/opencv4/opencv2/ml.hpp \
-  /usr/include/opencv4/opencv2/ml/ml.inl.hpp \
-  /usr/include/opencv4/opencv2/objdetect.hpp \
-  /usr/include/opencv4/opencv2/objdetect/detection_based_tracker.hpp \
-  /usr/include/opencv4/opencv2/objdetect/face.hpp \
-  /usr/include/opencv4/opencv2/photo.hpp \
-  /usr/include/opencv4/opencv2/stitching.hpp \
-  /usr/include/opencv4/opencv2/stitching/warpers.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/warpers.hpp \
-  /usr/include/opencv4/opencv2/core/cuda.hpp \
-  /usr/include/opencv4/opencv2/core/cuda_types.hpp \
-  /usr/include/opencv4/opencv2/core/cuda.inl.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/warpers_inl.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/warpers.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/matchers.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/motion_estimators.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/matchers.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/util.hpp \
-  /usr/include/c++/11/list \
-  /usr/include/c++/11/bits/stl_list.h \
-  /usr/include/c++/11/bits/list.tcc \
-  /usr/include/opencv4/opencv2/stitching/detail/util_inl.hpp \
-  /usr/include/c++/11/queue \
-  /usr/include/c++/11/deque \
-  /usr/include/c++/11/bits/stl_deque.h \
-  /usr/include/c++/11/bits/deque.tcc \
-  /usr/include/c++/11/bits/stl_queue.h \
-  /usr/include/opencv4/opencv2/stitching/detail/camera.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/exposure_compensate.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/seam_finders.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/blenders.hpp \
-  /usr/include/opencv4/opencv2/stitching/detail/camera.hpp \
-  /usr/include/opencv4/opencv2/video.hpp \
-  /usr/include/opencv4/opencv2/video/tracking.hpp \
-  /usr/include/opencv4/opencv2/video/background_segm.hpp
+  /usr/include/gz/msgs10/gz/msgs/image.pb.h \
+  /usr/include/gz/msgs10/gz/msgs/Export.hh \
+  /usr/include/gz/msgs10/gz/msgs/detail/Export.hh \
+  /usr/include/gz/msgs10/gz/msgs/details/image.pb.h \
+  /usr/include/google/protobuf/port_def.inc \
+  /usr/include/google/protobuf/port_undef.inc \
+  /usr/include/google/protobuf/io/coded_stream.h \
+  /usr/include/x86_64-linux-gnu/sys/param.h \
+  /usr/include/x86_64-linux-gnu/bits/param.h \
+  /usr/include/linux/param.h \
+  /usr/include/x86_64-linux-gnu/asm/param.h \
+  /usr/include/asm-generic/param.h \
+  /usr/include/google/protobuf/stubs/common.h \
+  /usr/include/google/protobuf/stubs/port.h \
+  /usr/include/google/protobuf/stubs/platform_macros.h \
+  /usr/include/byteswap.h \
+  /usr/include/google/protobuf/stubs/macros.h \
+  /usr/include/google/protobuf/stubs/logging.h \
+  /usr/include/google/protobuf/stubs/strutil.h \
+  /usr/include/google/protobuf/stubs/stringpiece.h \
+  /usr/include/google/protobuf/stubs/hash.h \
+  /usr/include/c++/11/unordered_set \
+  /usr/include/c++/11/bits/unordered_set.h \
+  /usr/include/google/protobuf/port.h \
+  /usr/include/google/protobuf/arena.h \
+  /usr/include/google/protobuf/arena_impl.h \
+  /usr/include/google/protobuf/arenastring.h \
+  /usr/include/google/protobuf/stubs/fastmem.h \
+  /usr/include/google/protobuf/generated_message_table_driven.h \
+  /usr/include/google/protobuf/map.h \
+  /usr/include/c++/11/iterator \
+  /usr/include/c++/11/bits/stream_iterator.h \
+  /usr/include/google/protobuf/generated_enum_util.h \
+  /usr/include/google/protobuf/message_lite.h \
+  /usr/include/google/protobuf/metadata_lite.h \
+  /usr/include/google/protobuf/stubs/once.h \
+  /usr/include/google/protobuf/map_type_handler.h \
+  /usr/include/google/protobuf/parse_context.h \
+  /usr/include/google/protobuf/io/zero_copy_stream.h \
+  /usr/include/google/protobuf/implicit_weak_message.h \
+  /usr/include/google/protobuf/repeated_field.h \
+  /usr/include/google/protobuf/stubs/casts.h \
+  /usr/include/google/protobuf/wire_format_lite.h \
+  /usr/include/google/protobuf/map_entry_lite.h \
+  /usr/include/google/protobuf/generated_message_util.h \
+  /usr/include/google/protobuf/any.h \
+  /usr/include/google/protobuf/has_bits.h \
+  /usr/include/google/protobuf/map_field_lite.h \
+  /usr/include/google/protobuf/inlined_string_field.h \
+  /usr/include/google/protobuf/generated_message_reflection.h \
+  /usr/include/google/protobuf/descriptor.h \
+  /usr/include/google/protobuf/stubs/mutex.h \
+  /usr/include/google/protobuf/generated_enum_reflection.h \
+  /usr/include/google/protobuf/unknown_field_set.h \
+  /usr/include/google/protobuf/io/zero_copy_stream_impl_lite.h \
+  /usr/include/google/protobuf/stubs/callback.h \
+  /usr/include/google/protobuf/stubs/stl_util.h \
+  /usr/include/google/protobuf/message.h \
+  /usr/include/google/protobuf/extension_set.h \
+  /usr/include/gz/msgs10/gz/msgs/header.pb.h \
+  /usr/include/gz/msgs10/gz/msgs/details/header.pb.h \
+  /usr/include/gz/msgs10/gz/msgs/time.pb.h \
+  /usr/include/gz/msgs10/gz/msgs/details/time.pb.h
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/decode.c.o: ../third_party/quirc/decode.c \
+  /usr/include/stdc-predef.h \
+  ../third_party/quirc/quirc_internal.h \
+  /usr/include/assert.h \
+  /usr/include/features.h \
+  /usr/include/features-time64.h \
+  /usr/include/x86_64-linux-gnu/bits/wordsize.h \
+  /usr/include/x86_64-linux-gnu/bits/timesize.h \
+  /usr/include/x86_64-linux-gnu/sys/cdefs.h \
+  /usr/include/x86_64-linux-gnu/bits/long-double.h \
+  /usr/include/x86_64-linux-gnu/gnu/stubs.h \
+  /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
+  /usr/include/stdlib.h \
+  /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stddef.h \
+  /usr/include/x86_64-linux-gnu/bits/waitflags.h \
+  /usr/include/x86_64-linux-gnu/bits/waitstatus.h \
+  /usr/include/x86_64-linux-gnu/bits/floatn.h \
+  /usr/include/x86_64-linux-gnu/bits/floatn-common.h \
+  /usr/include/x86_64-linux-gnu/sys/types.h \
+  /usr/include/x86_64-linux-gnu/bits/types.h \
+  /usr/include/x86_64-linux-gnu/bits/typesizes.h \
+  /usr/include/x86_64-linux-gnu/bits/time64.h \
+  /usr/include/x86_64-linux-gnu/bits/types/clock_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/clockid_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/time_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/timer_t.h \
+  /usr/include/x86_64-linux-gnu/bits/stdint-intn.h \
+  /usr/include/endian.h \
+  /usr/include/x86_64-linux-gnu/bits/endian.h \
+  /usr/include/x86_64-linux-gnu/bits/endianness.h \
+  /usr/include/x86_64-linux-gnu/bits/byteswap.h \
+  /usr/include/x86_64-linux-gnu/bits/uintn-identity.h \
+  /usr/include/x86_64-linux-gnu/sys/select.h \
+  /usr/include/x86_64-linux-gnu/bits/select.h \
+  /usr/include/x86_64-linux-gnu/bits/types/sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_timeval.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h \
+  /usr/include/x86_64-linux-gnu/bits/pthreadtypes.h \
+  /usr/include/x86_64-linux-gnu/bits/thread-shared-types.h \
+  /usr/include/x86_64-linux-gnu/bits/pthreadtypes-arch.h \
+  /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_mutex.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h \
+  /usr/include/alloca.h \
+  /usr/include/x86_64-linux-gnu/bits/stdlib-float.h \
+  ../third_party/quirc/quirc.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stdint.h \
+  /usr/include/stdint.h \
+  /usr/include/x86_64-linux-gnu/bits/wchar.h \
+  /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h \
+  /usr/include/string.h \
+  /usr/include/x86_64-linux-gnu/bits/types/locale_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__locale_t.h \
+  /usr/include/strings.h
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/identify.c.o: ../third_party/quirc/identify.c \
+  /usr/include/stdc-predef.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/limits.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/syslimits.h \
+  /usr/include/limits.h \
+  /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
+  /usr/include/features.h \
+  /usr/include/features-time64.h \
+  /usr/include/x86_64-linux-gnu/bits/wordsize.h \
+  /usr/include/x86_64-linux-gnu/bits/timesize.h \
+  /usr/include/x86_64-linux-gnu/sys/cdefs.h \
+  /usr/include/x86_64-linux-gnu/bits/long-double.h \
+  /usr/include/x86_64-linux-gnu/gnu/stubs.h \
+  /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
+  /usr/include/x86_64-linux-gnu/bits/posix1_lim.h \
+  /usr/include/x86_64-linux-gnu/bits/local_lim.h \
+  /usr/include/linux/limits.h \
+  /usr/include/x86_64-linux-gnu/bits/pthread_stack_min-dynamic.h \
+  /usr/include/x86_64-linux-gnu/bits/pthread_stack_min.h \
+  /usr/include/x86_64-linux-gnu/bits/posix2_lim.h \
+  /usr/include/string.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stddef.h \
+  /usr/include/x86_64-linux-gnu/bits/types/locale_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__locale_t.h \
+  /usr/include/strings.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stdbool.h \
+  /usr/include/stdlib.h \
+  /usr/include/x86_64-linux-gnu/bits/waitflags.h \
+  /usr/include/x86_64-linux-gnu/bits/waitstatus.h \
+  /usr/include/x86_64-linux-gnu/bits/floatn.h \
+  /usr/include/x86_64-linux-gnu/bits/floatn-common.h \
+  /usr/include/x86_64-linux-gnu/sys/types.h \
+  /usr/include/x86_64-linux-gnu/bits/types.h \
+  /usr/include/x86_64-linux-gnu/bits/typesizes.h \
+  /usr/include/x86_64-linux-gnu/bits/time64.h \
+  /usr/include/x86_64-linux-gnu/bits/types/clock_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/clockid_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/time_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/timer_t.h \
+  /usr/include/x86_64-linux-gnu/bits/stdint-intn.h \
+  /usr/include/endian.h \
+  /usr/include/x86_64-linux-gnu/bits/endian.h \
+  /usr/include/x86_64-linux-gnu/bits/endianness.h \
+  /usr/include/x86_64-linux-gnu/bits/byteswap.h \
+  /usr/include/x86_64-linux-gnu/bits/uintn-identity.h \
+  /usr/include/x86_64-linux-gnu/sys/select.h \
+  /usr/include/x86_64-linux-gnu/bits/select.h \
+  /usr/include/x86_64-linux-gnu/bits/types/sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_timeval.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h \
+  /usr/include/x86_64-linux-gnu/bits/pthreadtypes.h \
+  /usr/include/x86_64-linux-gnu/bits/thread-shared-types.h \
+  /usr/include/x86_64-linux-gnu/bits/pthreadtypes-arch.h \
+  /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_mutex.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h \
+  /usr/include/alloca.h \
+  /usr/include/x86_64-linux-gnu/bits/stdlib-float.h \
+  /usr/include/math.h \
+  /usr/include/x86_64-linux-gnu/bits/math-vector.h \
+  /usr/include/x86_64-linux-gnu/bits/libm-simd-decl-stubs.h \
+  /usr/include/x86_64-linux-gnu/bits/flt-eval-method.h \
+  /usr/include/x86_64-linux-gnu/bits/fp-logb.h \
+  /usr/include/x86_64-linux-gnu/bits/fp-fast.h \
+  /usr/include/x86_64-linux-gnu/bits/mathcalls-helper-functions.h \
+  /usr/include/x86_64-linux-gnu/bits/mathcalls.h \
+  ../third_party/quirc/quirc_internal.h \
+  /usr/include/assert.h \
+  ../third_party/quirc/quirc.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stdint.h \
+  /usr/include/stdint.h \
+  /usr/include/x86_64-linux-gnu/bits/wchar.h \
+  /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o: ../third_party/quirc/quirc.c \
+  /usr/include/stdc-predef.h \
+  /usr/include/stdlib.h \
+  /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
+  /usr/include/features.h \
+  /usr/include/features-time64.h \
+  /usr/include/x86_64-linux-gnu/bits/wordsize.h \
+  /usr/include/x86_64-linux-gnu/bits/timesize.h \
+  /usr/include/x86_64-linux-gnu/sys/cdefs.h \
+  /usr/include/x86_64-linux-gnu/bits/long-double.h \
+  /usr/include/x86_64-linux-gnu/gnu/stubs.h \
+  /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stddef.h \
+  /usr/include/x86_64-linux-gnu/bits/waitflags.h \
+  /usr/include/x86_64-linux-gnu/bits/waitstatus.h \
+  /usr/include/x86_64-linux-gnu/bits/floatn.h \
+  /usr/include/x86_64-linux-gnu/bits/floatn-common.h \
+  /usr/include/x86_64-linux-gnu/sys/types.h \
+  /usr/include/x86_64-linux-gnu/bits/types.h \
+  /usr/include/x86_64-linux-gnu/bits/typesizes.h \
+  /usr/include/x86_64-linux-gnu/bits/time64.h \
+  /usr/include/x86_64-linux-gnu/bits/types/clock_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/clockid_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/time_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/timer_t.h \
+  /usr/include/x86_64-linux-gnu/bits/stdint-intn.h \
+  /usr/include/endian.h \
+  /usr/include/x86_64-linux-gnu/bits/endian.h \
+  /usr/include/x86_64-linux-gnu/bits/endianness.h \
+  /usr/include/x86_64-linux-gnu/bits/byteswap.h \
+  /usr/include/x86_64-linux-gnu/bits/uintn-identity.h \
+  /usr/include/x86_64-linux-gnu/sys/select.h \
+  /usr/include/x86_64-linux-gnu/bits/select.h \
+  /usr/include/x86_64-linux-gnu/bits/types/sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_timeval.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h \
+  /usr/include/x86_64-linux-gnu/bits/pthreadtypes.h \
+  /usr/include/x86_64-linux-gnu/bits/thread-shared-types.h \
+  /usr/include/x86_64-linux-gnu/bits/pthreadtypes-arch.h \
+  /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_mutex.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h \
+  /usr/include/alloca.h \
+  /usr/include/x86_64-linux-gnu/bits/stdlib-float.h \
+  /usr/include/string.h \
+  /usr/include/x86_64-linux-gnu/bits/types/locale_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__locale_t.h \
+  /usr/include/strings.h \
+  ../third_party/quirc/quirc_internal.h \
+  /usr/include/assert.h \
+  ../third_party/quirc/quirc.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stdint.h \
+  /usr/include/stdint.h \
+  /usr/include/x86_64-linux-gnu/bits/wchar.h \
+  /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h
+
+CMakeFiles/TeknofestSwarm.dir/third_party/quirc/version_db.c.o: ../third_party/quirc/version_db.c \
+  /usr/include/stdc-predef.h \
+  ../third_party/quirc/quirc_internal.h \
+  /usr/include/assert.h \
+  /usr/include/features.h \
+  /usr/include/features-time64.h \
+  /usr/include/x86_64-linux-gnu/bits/wordsize.h \
+  /usr/include/x86_64-linux-gnu/bits/timesize.h \
+  /usr/include/x86_64-linux-gnu/sys/cdefs.h \
+  /usr/include/x86_64-linux-gnu/bits/long-double.h \
+  /usr/include/x86_64-linux-gnu/gnu/stubs.h \
+  /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
+  /usr/include/stdlib.h \
+  /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stddef.h \
+  /usr/include/x86_64-linux-gnu/bits/waitflags.h \
+  /usr/include/x86_64-linux-gnu/bits/waitstatus.h \
+  /usr/include/x86_64-linux-gnu/bits/floatn.h \
+  /usr/include/x86_64-linux-gnu/bits/floatn-common.h \
+  /usr/include/x86_64-linux-gnu/sys/types.h \
+  /usr/include/x86_64-linux-gnu/bits/types.h \
+  /usr/include/x86_64-linux-gnu/bits/typesizes.h \
+  /usr/include/x86_64-linux-gnu/bits/time64.h \
+  /usr/include/x86_64-linux-gnu/bits/types/clock_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/clockid_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/time_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/timer_t.h \
+  /usr/include/x86_64-linux-gnu/bits/stdint-intn.h \
+  /usr/include/endian.h \
+  /usr/include/x86_64-linux-gnu/bits/endian.h \
+  /usr/include/x86_64-linux-gnu/bits/endianness.h \
+  /usr/include/x86_64-linux-gnu/bits/byteswap.h \
+  /usr/include/x86_64-linux-gnu/bits/uintn-identity.h \
+  /usr/include/x86_64-linux-gnu/sys/select.h \
+  /usr/include/x86_64-linux-gnu/bits/select.h \
+  /usr/include/x86_64-linux-gnu/bits/types/sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_timeval.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h \
+  /usr/include/x86_64-linux-gnu/bits/pthreadtypes.h \
+  /usr/include/x86_64-linux-gnu/bits/thread-shared-types.h \
+  /usr/include/x86_64-linux-gnu/bits/pthreadtypes-arch.h \
+  /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_mutex.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h \
+  /usr/include/alloca.h \
+  /usr/include/x86_64-linux-gnu/bits/stdlib-float.h \
+  ../third_party/quirc/quirc.h \
+  /usr/lib/gcc/x86_64-linux-gnu/11/include/stdint.h \
+  /usr/include/stdint.h \
+  /usr/include/x86_64-linux-gnu/bits/wchar.h \
+  /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h
 
 
 /usr/include/gz/msgs10/gz/msgs/details/empty.pb.h:
@@ -3255,6 +3474,20 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 
 /usr/include/gz/transport13/gz/transport/Node.hh:
 
+/usr/include/c++/11/bits/regex_compiler.tcc:
+
+/usr/include/c++/11/bits/regex_scanner.h:
+
+/usr/include/c++/11/bits/regex_automaton.tcc:
+
+/usr/include/c++/11/bits/regex_automaton.h:
+
+/usr/include/c++/11/bits/regex_constants.h:
+
+/usr/include/c++/11/bits/stl_stack.h:
+
+/usr/include/c++/11/stack:
+
 /usr/include/gz/msgs10/gz/msgs/details/time.pb.h:
 
 /usr/include/gz/msgs10/gz/msgs/header.pb.h:
@@ -3280,6 +3513,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/include/google/protobuf/generated_enum_util.h:
 
 /usr/include/c++/11/iterator:
+
+/usr/include/c++/11/bits/regex.h:
 
 /usr/include/google/protobuf/arena_impl.h:
 
@@ -3407,6 +3642,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 
 /usr/include/opencv4/opencv2/flann/hierarchical_clustering_index.h:
 
+/usr/include/c++/11/regex:
+
 /usr/include/opencv4/opencv2/flann/kdtree_single_index.h:
 
 /usr/include/opencv4/opencv2/flann/heap.h:
@@ -3482,6 +3719,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/include/opencv4/opencv2/opencv_modules.hpp:
 
 /usr/include/opencv4/opencv2/opencv.hpp:
+
+../third_party/quirc/quirc_internal.h:
 
 ../include/VisionSystem.hpp:
 
@@ -3565,6 +3804,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_isbd_link_status.h:
 
+/usr/include/c++/11/bits/regex.tcc:
+
 /usr/local/include/mavsdk/connection_result.h:
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_trajectory_representation_bezier.h:
@@ -3598,6 +3839,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_gimbal_manager_set_pitchyaw.h:
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_autopilot_state_for_gimbal_device.h:
+
+../third_party/quirc/decode.c:
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_gimbal_manager_set_attitude.h:
 
@@ -3667,6 +3910,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_efi_status.h:
 
+/usr/include/c++/11/bitset:
+
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_current_event_sequence.h:
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_mag_cal_report.h:
@@ -3696,6 +3941,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_terrain_check.h:
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_terrain_data.h:
+
+/usr/include/c++/11/bits/regex_scanner.tcc:
 
 /usr/include/c++/11/bits/stream_iterator.h:
 
@@ -3780,6 +4027,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/include/string.h:
 
 /usr/include/c++/11/bits/stl_heap.h:
+
+../third_party/quirc/version_db.c:
 
 /usr/include/c++/11/bits/std_abs.h:
 
@@ -4271,6 +4520,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 
 /usr/include/x86_64-linux-gnu/bits/wchar.h:
 
+../third_party/quirc/identify.c:
+
 /usr/include/c++/11/bits/string_view.tcc:
 
 /usr/include/c++/11/bits/hash_bytes.h:
@@ -4334,6 +4585,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h:
 
 /usr/include/eigen3/Eigen/src/Core/Product.h:
+
+../third_party/quirc/quirc.h:
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_video_stream_information.h:
 
@@ -4556,6 +4809,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/include/wchar.h:
 
 /usr/include/eigen3/Eigen/src/Core/PlainObjectBase.h:
+
+../third_party/quirc/quirc.c:
 
 /usr/include/google/protobuf/generated_message_util.h:
 
@@ -4795,6 +5050,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 
 /usr/include/eigen3/Eigen/src/Core/Ref.h:
 
+/usr/include/c++/11/bits/regex_executor.h:
+
 /usr/include/eigen3/Eigen/src/Core/Block.h:
 
 /usr/include/c++/11/set:
@@ -4829,6 +5086,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 
 /usr/include/eigen3/Eigen/src/Core/TriangularMatrix.h:
 
+/usr/include/c++/11/bits/regex_error.h:
+
 /usr/include/c++/11/atomic:
 
 /usr/include/eigen3/Eigen/QR:
@@ -4846,6 +5105,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_video_stream_status.h:
 
 /usr/include/eigen3/Eigen/src/SVD/UpperBidiagonalization.h:
+
+/usr/include/x86_64-linux-gnu/bits/pthread_stack_min.h:
 
 /usr/include/c++/11/bits/std_function.h:
 
@@ -5087,6 +5348,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 
 /usr/local/include/mavsdk/mavlink/common/version.h:
 
+/usr/include/c++/11/bits/regex_compiler.h:
+
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_mission_clear_all.h:
 
 /usr/local/include/mavsdk/mavlink/common/common.h:
@@ -5156,6 +5419,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: ../src/main.cpp \
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_system_time.h:
 
 /usr/local/include/mavsdk/mavlink/common/mavlink_msg_mission_ack.h:
+
+/usr/include/c++/11/bits/regex_executor.tcc:
 
 /usr/include/eigen3/Eigen/src/Eigenvalues/RealQZ.h:
 

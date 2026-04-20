@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.14)
 project(SwarmProject)
+
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(MAVSDK REQUIRED)
 find_package(Eigen3 REQUIRED)
@@ -19,13 +21,19 @@ endif()
 
 add_definitions(-DHAS_GZ_TRANSPORT)
 
-include_directories(include)
+file(GLOB QUIRC_SRC third_party/quirc/*.c)
 
 add_executable(TeknofestSwarm
     src/main.cpp
     src/SwarmMember.cpp
     src/SwarmCommander.cpp
     src/VisionSystem.cpp
+    ${QUIRC_SRC}
+)
+
+target_include_directories(TeknofestSwarm PRIVATE
+    include
+    third_party/quirc
 )
 
 target_link_libraries(TeknofestSwarm
