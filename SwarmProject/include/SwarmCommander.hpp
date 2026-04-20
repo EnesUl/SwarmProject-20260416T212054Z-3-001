@@ -41,6 +41,7 @@ public:
 //yarı otonom joystick kontrolü için ek fonksiyonlar
     void joystick_move(float pitch_d, float roll_d, float throttle_d, float yaw_d);
     void joystick_set_formation(Teknofest::FormationType f);
+    int get_current_qr_id() const { return _current_qr_id; }
     MissionPhase get_phase() const { return _phase; }
 
 private:

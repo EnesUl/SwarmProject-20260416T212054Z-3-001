@@ -68,11 +68,11 @@ std::map<int, QRData> build_qr_map() {
     q3.qr_id              = 3;
     q3.team_id            = TEAM_ID;
     q3.next_qr_id         = 5;
-    q3.position_ned       = {-10, 20, 0};
+    q3.position_ned       = {-5, -10, 0};
     q3.separation_active  = true;
     q3.leave_drone_id     = 2;
     q3.landing_color      = "kirmizi";
-    q3.separation_wait_s  = 5.0f;
+    q3.separation_wait_s  = 20.0f;
     m[3] = q3;
 
     QRData q5;
@@ -99,8 +99,8 @@ std::map<int, QRData> build_qr_map() {
 
 std::vector<LandingZone> build_landing_zones() {
     return {
-        {"kirmizi", {15, 10, 0}},
-        {"mavi",    {20, -5, 0}}
+        {"kirmizi", {10,  -5, 0}},   // spawn: x:-5, y:10  → NED(N=10, E=-5)
+        {"mavi",    {20, -20, 0}}    // spawn: x:-20, y:20 → NED(N=20, E=-20)
     };
 }
 static double planar_dist_ned(const Eigen::Vector3d& a, const Eigen::Vector3d& b)
@@ -109,6 +109,7 @@ static double planar_dist_ned(const Eigen::Vector3d& a, const Eigen::Vector3d& b
     const double dy = a(1) - b(1);
     return std::sqrt(dx * dx + dy * dy);
 }
+
 bool wait_for_systems(Mavsdk& mavsdk, int count, int timeout_sec = 30) {
     auto t0 = steady_clock::now();
     while ((int)mavsdk.systems().size() < count) {
@@ -153,6 +154,29 @@ static cv::Scalar phase_color(SwarmCommander::MissionPhase ph) {
         default:                                              return {150,150,150};
     }
 }
+
+static std::string qr_task_desc(int id) {
+    switch (id) {
+        case 1: return "OkBasi Formasyon | Irtifa 3m | 3s Bekle";
+        case 4: return "Manevra Pitch -15 deg";
+        case 2: return "Cizgi Formasyon | Gap 5m";
+        case 3: return "Drone2 Ayrilma | Kirmizi Pad | 20s Bekle";
+        case 5: return "V-Tipi Formasyon | Gap 5m";
+        case 6: return "Irtifa 15m | Eve Don";
+        default: return "Bilinmeyen QR";
+    }
+}
+
+struct HudState {
+    int  qr_id        = 0;
+    int  next_qr_id   = 0;
+    std::string gorev_icerik;
+    int  qr_timer     = 0;
+    bool red_detected  = false;
+    bool blue_detected = false;
+    cv::Rect qr_bbox;
+    bool qr_bbox_valid = false;
+};
 
 int main(int argc, char* argv[]) {
     std::signal(SIGINT, signal_handler);
@@ -215,13 +239,11 @@ int main(int argc, char* argv[]) {
     auto known_lzs = build_landing_zones();
     std::set<std::string> saved_lz_colors;
 
-    // Tüm landing zone'ları baştan kaydet: rota boyunca kamera algılaması
-    // gecikmeli olsa bile tick_separation() anında hazır olsun.
     for (const auto& lz : known_lzs) {
         commander.register_landing_zone(lz);
         saved_lz_colors.insert(lz.color);
-        std::cerr << "[PAD] Baştan kayıt: color=" << lz.color
-                  << " ned=(" << lz.position_ned(0)
+        std::cerr << "[INIT] Landing zone kaydedildi: color=" << lz.color
+                  << " pos=(" << lz.position_ned(0)
                   << "," << lz.position_ned(1)
                   << "," << lz.position_ned(2) << ")\n";
     }
@@ -229,7 +251,9 @@ int main(int argc, char* argv[]) {
     VisionSystem vision;
     vision.subscribe_gz_topic("/drone0/camera");
 
-    // Statik QR testi
+    VisionSystem vision2;
+    vision2.subscribe_gz_topic("/drone2/camera");
+
     {
         cv::Mat test_img = cv::imread("/home/aylin/px4/Tools/simulation/gz/models/qr_marker_1/materials/textures/qr_1.png");
         if (test_img.empty()) {
@@ -243,92 +267,454 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    std::mutex ui_mtx;
-    std::string ui_last_qr_info;
-    int ui_qr_timer = 0;
+    std::mutex  hud_mtx;
+    HudState    hud;
 
     std::atomic<bool> show_window{true};
-    std::thread camera_thread([&]() {
-        cv::namedWindow("IHA Kamera (Raw)", cv::WINDOW_NORMAL);
-        cv::resizeWindow("IHA Kamera (Raw)", 640, 480);
 
-        auto fps_t0 = std::chrono::steady_clock::now();
-        int fps_cnt = 0;
+    std::thread camera_thread([&]() {
+
+        cv::namedWindow("Drone0 HUD", cv::WINDOW_NORMAL);
+        cv::resizeWindow("Drone0 HUD", 800, 480);
+        cv::namedWindow("Drone2 HUD", cv::WINDOW_NORMAL);
+        cv::resizeWindow("Drone2 HUD", 800, 480);
+
+        auto fps_t0  = std::chrono::steady_clock::now();
+        int  fps_cnt = 0;
         float fps_val = 0.f;
+        int blink_tick = 0;
+
+        const std::vector<std::pair<int, cv::Point2f>> map_qr_pts = {
+            {1, { 0.f,  30.f}},
+            {4, {30.f,  30.f}},
+            {2, {30.f,   0.f}},
+            {3, {-5.f, -10.f}},
+            {5, {-20.f,  0.f}},
+            {6, {10.f, -15.f}}
+        };
 
         while (show_window && !g_stop) {
-            cv::Mat frame;
-            if (!vision.capture_frame(frame) || frame.empty()) {
-                cv::Mat blank(480, 640, CV_8UC3, cv::Scalar(30,30,30));
-                cv::putText(blank, "Kamera bekleniyor...",
-                            {160, 240}, cv::FONT_HERSHEY_SIMPLEX, 0.8,
-                            cv::Scalar(180,180,180), 2);
-                cv::putText(blank, "Topic: /drone0/camera",
-                            {20, 280}, cv::FONT_HERSHEY_SIMPLEX, 0.55,
-                            cv::Scalar(120,120,120), 1);
-                cv::imshow("IHA Kamera (Raw)", blank);
-                if (cv::waitKey(50) == 27) {
-                    show_window = false;
-                    break;
-                }
-                continue;
-            }
+            ++blink_tick;
+            bool blink_on = (blink_tick % 20) < 10;
+
+            cv::Mat raw0, raw2;
+            bool got0 = vision.capture_frame(raw0)  && !raw0.empty();
+            bool got2 = vision2.capture_frame(raw2) && !raw2.empty();
 
             ++fps_cnt;
             auto now_t = std::chrono::steady_clock::now();
             float dt = std::chrono::duration<float>(now_t - fps_t0).count();
-            if (dt > 1.f) {
-                fps_val = fps_cnt / dt;
-                fps_cnt = 0;
-                fps_t0 = now_t;
+            if (dt > 1.f) { fps_val = fps_cnt / dt; fps_cnt = 0; fps_t0 = now_t; }
+
+            const auto ph     = commander.get_phase();
+            const auto ph_str = phase_to_string(ph);
+            const auto ph_col = phase_color(ph);
+            const int  cur_qr = commander.get_current_qr_id();
+
+            auto ned2map = [](float n_north, float n_east,
+                              const cv::Rect& map_rect) -> cv::Point {
+                float px = (n_east  - (-25.f)) / 60.f * map_rect.width  + map_rect.x;
+                float py = (1.f - (n_north - (-25.f)) / 60.f) * map_rect.height + map_rect.y;
+                return {(int)px, (int)py};
+            };
+
+            cv::Mat hud0;
+            if (got0) {
+                cv::resize(raw0, hud0, {800, 444});   // 480 - 36(üst) = 444 → sonra bant
+            } else {
+                hud0 = cv::Mat(444, 800, CV_8UC3, cv::Scalar(18,18,22));
+                cv::putText(hud0, "Drone0 Kamera Bekleniyor...",
+                            {180, 222}, cv::FONT_HERSHEY_SIMPLEX, 0.8,
+                            cv::Scalar(80,80,80), 1);
             }
 
-            cv::rectangle(frame, {0,0}, {frame.cols, 30}, cv::Scalar(20,20,20), -1);
-            cv::putText(frame, "FPS " + std::to_string((int)fps_val),
-                        {5, 20}, cv::FONT_HERSHEY_SIMPLEX, 0.55,
-                        cv::Scalar(200,255,100), 1);
+            cv::Mat frame0(480, 800, CV_8UC3, cv::Scalar(12,12,16));
+            hud0.copyTo(frame0(cv::Rect(0, 36, 800, 444)));
 
-            const auto ph = commander.get_phase();
-            const std::string phase_str = phase_to_string(ph);
-            int baseline = 0;
-            auto ts = cv::getTextSize(phase_str, cv::FONT_HERSHEY_SIMPLEX, 0.55, 1, &baseline);
-            cv::putText(frame, phase_str,
-                        {frame.cols - ts.width - 8, 20},
+            cv::rectangle(frame0, {0,0}, {800,36}, cv::Scalar(10,10,14), -1);
+            cv::line(frame0, {0,35}, {800,35}, cv::Scalar(50,50,70), 1);
+
+            cv::putText(frame0, "FPS " + std::to_string((int)fps_val),
+                        {8,24}, cv::FONT_HERSHEY_SIMPLEX, 0.55,
+                        cv::Scalar(80,200,60), 1);
+
+            cv::putText(frame0, "[ DRONE 0 ]", {110,24},
                         cv::FONT_HERSHEY_SIMPLEX, 0.55,
-                        phase_color(ph), 1);
+                        cv::Scalar(160,180,255), 1);
 
             {
-                std::lock_guard<std::mutex> lk(ui_mtx);
-                if (!ui_last_qr_info.empty() && ui_qr_timer > 0) {
-                    --ui_qr_timer;
-                    cv::rectangle(frame, {0, frame.rows - 30}, {frame.cols, frame.rows},
-                                  cv::Scalar(20,20,20), -1);
-                    cv::putText(frame, ui_last_qr_info,
-                                {5, frame.rows - 10},
-                                cv::FONT_HERSHEY_SIMPLEX, 0.5,
-                                cv::Scalar(180,255,180), 1);
+                std::string qr_lbl = "QR HEDEF: " + std::to_string(cur_qr);
+                cv::putText(frame0, qr_lbl, {310,24},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.5,
+                            cv::Scalar(200,200,60), 1);
+            }
+
+            {
+                int base=0;
+                auto ts = cv::getTextSize(ph_str, cv::FONT_HERSHEY_SIMPLEX, 0.55, 1, &base);
+                cv::putText(frame0, ph_str, {800-ts.width-8, 24},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.55, ph_col, 1);
+            }
+
+            if (!members.empty() && members[0]) {
+                auto pos = members[0]->get_position_ned();
+                char buf[80];
+                std::snprintf(buf, sizeof(buf), "N:%.1f  E:%.1f  D:%.1f",
+                              pos.x(), pos.y(), pos.z());
+                int base=0;
+                auto ts = cv::getTextSize(buf, cv::FONT_HERSHEY_SIMPLEX, 0.42, 1, &base);
+                cv::putText(frame0, buf, {800-ts.width-6, 60},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.42,
+                            cv::Scalar(180,180,80), 1);
+            }
+
+            {
+                std::lock_guard<std::mutex> lk(hud_mtx);
+                if (hud.qr_bbox_valid &&
+                    ph == SwarmCommander::MissionPhase::AT_QR) {
+                    cv::Rect box = hud.qr_bbox;
+                    // Görüntü orijinaline göre ölçekle, üst banda +36 offset
+                    float sx = got0 ? (800.f / raw0.cols) : 1.f;
+                    float sy = got0 ? (444.f / raw0.rows) : 1.f;
+                    cv::Rect sbox(
+                        (int)(box.x * sx),
+                        (int)(box.y * sy) + 36,
+                        (int)(box.width  * sx),
+                        (int)(box.height * sy)
+                    );
+                    cv::rectangle(frame0, sbox, cv::Scalar(0,240,60), 3);
+                    int clen = 18;
+                    cv::line(frame0, sbox.tl(), {sbox.x+clen, sbox.y}, cv::Scalar(0,255,80), 3);
+                    cv::line(frame0, sbox.tl(), {sbox.x, sbox.y+clen}, cv::Scalar(0,255,80), 3);
+                    cv::Point br = sbox.br();
+                    cv::line(frame0, br, {br.x-clen, br.y}, cv::Scalar(0,255,80), 3);
+                    cv::line(frame0, br, {br.x, br.y-clen}, cv::Scalar(0,255,80), 3);
+                    cv::putText(frame0, "QR ALGILANDI",
+                                {sbox.x, sbox.y - 8},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.52,
+                                cv::Scalar(0,255,80), 2);
                 }
             }
 
-            cv::imshow("IHA Kamera (Raw)", frame);
+            int bot = 400;   // 480-80
+            cv::rectangle(frame0, {0,bot}, {800,480}, cv::Scalar(10,10,14), -1);
+            cv::line(frame0, {0,bot}, {800,bot}, cv::Scalar(50,50,70), 1);
+
+            {
+                std::lock_guard<std::mutex> lk(hud_mtx);
+                if (hud.qr_timer > 0) {
+                    --hud.qr_timer;
+                    char buf[80];
+                    std::snprintf(buf, sizeof(buf),
+                                  "Okunan QR: %d   Sonraki: %d",
+                                  hud.qr_id, hud.next_qr_id);
+                    cv::putText(frame0, buf, {8, bot+24},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.55,
+                                cv::Scalar(80,255,140), 1);
+                    cv::putText(frame0, hud.gorev_icerik, {8, bot+48},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.45,
+                                cv::Scalar(200,200,60), 1);
+                } else {
+                    cv::putText(frame0,
+                                "Gorev: " + phase_to_string(ph),
+                                {8, bot+28},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.5,
+                                cv::Scalar(120,120,120), 1);
+                }
+
+                cv::Scalar rc = hud.red_detected
+                                ? cv::Scalar(40,40,230)
+                                : cv::Scalar(40,35,55);
+                cv::circle(frame0, {560, bot+30}, 13, rc, -1);
+                cv::putText(frame0, "KIRMIZI",
+                            {576, bot+35}, cv::FONT_HERSHEY_SIMPLEX, 0.4,
+                            hud.red_detected
+                                ? cv::Scalar(80,80,255)
+                                : cv::Scalar(70,60,80), 1);
+                cv::Scalar bc = hud.blue_detected
+                                ? cv::Scalar(200,80,0)
+                                : cv::Scalar(50,38,38);
+                cv::circle(frame0, {670, bot+30}, 13, bc, -1);
+                cv::putText(frame0, "MAVI",
+                            {686, bot+35}, cv::FONT_HERSHEY_SIMPLEX, 0.4,
+                            hud.blue_detected
+                                ? cv::Scalar(255,130,40)
+                                : cv::Scalar(80,65,60), 1);
+
+                if (ph == SwarmCommander::MissionPhase::DRONE_SEPARATION && blink_on) {
+                    cv::putText(frame0, ">> DRONE2 AYRILMA AKTiF <<",
+                                {200, bot+68},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.5,
+                                cv::Scalar(80,80,255), 2);
+                }
+            }
+
+            cv::Rect map_rect(630, bot+4, 164, 70);
+            cv::rectangle(frame0, map_rect, cv::Scalar(22,22,30), -1);
+            cv::rectangle(frame0, map_rect, cv::Scalar(55,55,70), 1);
+            cv::putText(frame0, "ROTA", {map_rect.x+2, map_rect.y+10},
+                        cv::FONT_HERSHEY_SIMPLEX, 0.28,
+                        cv::Scalar(80,80,100), 1);
+
+            for (auto& [id, p] : map_qr_pts) {
+                auto pt = ned2map(p.x, p.y, map_rect);
+                bool is_cur = (id == cur_qr);
+                cv::Scalar c = is_cur
+                               ? cv::Scalar(0,240,80)
+                               : cv::Scalar(80,80,130);
+                cv::circle(frame0, pt, is_cur ? 5 : 3, c, -1);
+                cv::putText(frame0, std::to_string(id),
+                            {pt.x+5, pt.y+4},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.26, c, 1);
+            }
+            {
+                std::lock_guard<std::mutex> lk(hud_mtx);
+                if (hud.red_detected) {
+                    auto pt = ned2map(15.f, 10.f, map_rect);
+                    cv::circle(frame0, pt, 4, cv::Scalar(40,40,200), -1);
+                }
+                if (hud.blue_detected) {
+                    auto pt = ned2map(20.f, -5.f, map_rect);
+                    cv::circle(frame0, pt, 4, cv::Scalar(180,60,0), -1);
+                }
+            }
+            static const cv::Scalar d_cols[] = {
+                {0,200,255}, {80,255,80}, {255,160,0}
+            };
+            for (int di = 0; di < (int)members.size(); ++di) {
+                if (!members[di]) continue;
+                auto pos = members[di]->get_position_ned();
+                auto pt = ned2map((float)pos.x(), (float)pos.y(), map_rect);
+                cv::circle(frame0, pt, 3, d_cols[di], -1);
+                cv::putText(frame0, "D" + std::to_string(di),
+                            {pt.x+3, pt.y-2},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.22, d_cols[di], 1);
+            }
+
+            cv::Mat hud2raw;
+            if (got2) {
+                cv::resize(raw2, hud2raw, {800, 444});
+            } else {
+                hud2raw = cv::Mat(444, 800, CV_8UC3, cv::Scalar(18,18,22));
+                cv::putText(hud2raw, "Drone2 Kamera Bekleniyor...",
+                            {180, 222}, cv::FONT_HERSHEY_SIMPLEX, 0.8,
+                            cv::Scalar(80,80,80), 1);
+            }
+
+            cv::Mat frame2(480, 800, CV_8UC3, cv::Scalar(12,12,16));
+            hud2raw.copyTo(frame2(cv::Rect(0, 36, 800, 444)));
+
+            cv::rectangle(frame2, {0,0}, {800,36}, cv::Scalar(10,10,14), -1);
+            cv::line(frame2, {0,35}, {800,35}, cv::Scalar(60,40,40), 1);
+
+            cv::putText(frame2, "FPS " + std::to_string((int)fps_val),
+                        {8,24}, cv::FONT_HERSHEY_SIMPLEX, 0.55,
+                        cv::Scalar(80,200,60), 1);
+            cv::putText(frame2, "[ DRONE 2 ]", {110,24},
+                        cv::FONT_HERSHEY_SIMPLEX, 0.55,
+                        cv::Scalar(255,160,80), 1);
+            {
+                std::string qr_lbl = "QR HEDEF: " + std::to_string(cur_qr);
+                cv::putText(frame2, qr_lbl, {310,24},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.5,
+                            cv::Scalar(200,200,60), 1);
+            }
+            {
+                int base=0;
+                auto ts = cv::getTextSize(ph_str, cv::FONT_HERSHEY_SIMPLEX, 0.55, 1, &base);
+                cv::putText(frame2, ph_str, {800-ts.width-8, 24},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.55, ph_col, 1);
+            }
+
+            if ((int)members.size() > 2 && members[2]) {
+                auto pos = members[2]->get_position_ned();
+                char buf[80];
+                std::snprintf(buf, sizeof(buf), "N:%.1f  E:%.1f  D:%.1f",
+                              pos.x(), pos.y(), pos.z());
+                int base=0;
+                auto ts = cv::getTextSize(buf, cv::FONT_HERSHEY_SIMPLEX, 0.42, 1, &base);
+                cv::putText(frame2, buf, {800-ts.width-6, 60},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.42,
+                            cv::Scalar(180,180,80), 1);
+            }
+
+            if (ph == SwarmCommander::MissionPhase::DRONE_SEPARATION && got2) {
+                cv::Mat hsv2;
+                cv::cvtColor(raw2, hsv2, cv::COLOR_BGR2HSV);
+                cv::Mat m1, m2, mask2;
+                cv::inRange(hsv2, cv::Scalar(0,100,80),   cv::Scalar(10,255,255), m1);
+                cv::inRange(hsv2, cv::Scalar(170,100,80), cv::Scalar(180,255,255), m2);
+                mask2 = m1 | m2;
+
+                std::vector<std::vector<cv::Point>> ctrs;
+                cv::findContours(mask2, ctrs, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+
+                if (!ctrs.empty()) {
+                    auto best = std::max_element(ctrs.begin(), ctrs.end(),
+                        [](const auto& a, const auto& b){
+                            return cv::contourArea(a) < cv::contourArea(b);
+                        });
+
+                    if (cv::contourArea(*best) > 200) {
+                        cv::Rect br = cv::boundingRect(*best);
+                        float sx = 800.f / raw2.cols;
+                        float sy = 444.f / raw2.rows;
+                        cv::Rect sbr(
+                            (int)(br.x * sx),
+                            (int)(br.y * sy) + 36,
+                            (int)(br.width  * sx),
+                            (int)(br.height * sy)
+                        );
+
+                        cv::rectangle(frame2, sbr, cv::Scalar(0,40,240), 3);
+                        cv::ellipse(frame2,
+                            {sbr.x + sbr.width/2, sbr.y + sbr.height/2},
+                            {sbr.width/2 + 10, sbr.height/2 + 10},
+                            0, 0, 360, cv::Scalar(0,40,240), 2);
+
+                        cv::Point ctr(sbr.x + sbr.width/2, sbr.y + sbr.height/2);
+                        cv::line(frame2, {ctr.x-22, ctr.y}, {ctr.x+22, ctr.y},
+                                 cv::Scalar(0,200,255), 1);
+                        cv::line(frame2, {ctr.x, ctr.y-22}, {ctr.x, ctr.y+22},
+                                 cv::Scalar(0,200,255), 1);
+
+                        cv::putText(frame2, "INIS HEDEFI",
+                                    {sbr.x, sbr.y - 8},
+                                    cv::FONT_HERSHEY_SIMPLEX, 0.52,
+                                    cv::Scalar(0,60,255), 2);
+
+                        if (blink_on) {
+                            cv::putText(frame2, ">> KIRMIZI DAIRE KILITLENDI <<",
+                                        {160, 470},
+                                        cv::FONT_HERSHEY_SIMPLEX, 0.55,
+                                        cv::Scalar(0,80,255), 2);
+                        }
+                    }
+                }
+            }
+
+            cv::rectangle(frame2, {0,bot}, {800,480}, cv::Scalar(10,10,14), -1);
+            cv::line(frame2, {0,bot}, {800,bot}, cv::Scalar(60,40,40), 1);
+
+            {
+                std::lock_guard<std::mutex> lk(hud_mtx);
+                if (hud.qr_timer > 0) {
+                    char buf[80];
+                    std::snprintf(buf, sizeof(buf),
+                                  "Okunan QR: %d   Sonraki: %d",
+                                  hud.qr_id, hud.next_qr_id);
+                    cv::putText(frame2, buf, {8, bot+24},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.55,
+                                cv::Scalar(80,255,140), 1);
+                    cv::putText(frame2, hud.gorev_icerik, {8, bot+48},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.45,
+                                cv::Scalar(200,200,60), 1);
+                } else {
+                    cv::putText(frame2,
+                                "Gorev: " + phase_to_string(ph),
+                                {8, bot+28},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.5,
+                                cv::Scalar(120,120,120), 1);
+                }
+
+                if (ph == SwarmCommander::MissionPhase::DRONE_SEPARATION && blink_on) {
+                    cv::putText(frame2, "=== AYRILMA GOREVI AKTiF ===",
+                                {195, bot+68},
+                                cv::FONT_HERSHEY_SIMPLEX, 0.52,
+                                cv::Scalar(60,60,255), 2);
+                }
+            }
+
+            cv::Rect map2_rect(630, bot+4, 164, 70);
+            cv::rectangle(frame2, map2_rect, cv::Scalar(22,22,30), -1);
+            cv::rectangle(frame2, map2_rect, cv::Scalar(70,45,45), 1);
+            cv::putText(frame2, "ROTA", {map2_rect.x+2, map2_rect.y+10},
+                        cv::FONT_HERSHEY_SIMPLEX, 0.28,
+                        cv::Scalar(100,65,65), 1);
+            for (auto& [id, p] : map_qr_pts) {
+                auto pt = ned2map(p.x, p.y, map2_rect);
+                bool is_cur = (id == cur_qr);
+                cv::Scalar c = is_cur
+                               ? cv::Scalar(60,180,255)
+                               : cv::Scalar(80,60,60);
+                cv::circle(frame2, pt, is_cur ? 5 : 3, c, -1);
+                cv::putText(frame2, std::to_string(id),
+                            {pt.x+5, pt.y+4},
+                            cv::FONT_HERSHEY_SIMPLEX, 0.26, c, 1);
+            }
+            for (int di = 0; di < (int)members.size(); ++di) {
+                if (!members[di]) continue;
+                auto pos = members[di]->get_position_ned();
+                auto pt = ned2map((float)pos.x(), (float)pos.y(), map2_rect);
+                cv::circle(frame2, pt, 3, d_cols[di], -1);
+            }
+
+            cv::imshow("Drone0 HUD", frame0);
+            cv::imshow("Drone2 HUD", frame2);
             if (cv::waitKey(1) == 27) {
                 show_window = false;
                 break;
             }
-
             std::this_thread::sleep_for(15ms);
         }
-
         cv::destroyAllWindows();
     });
 
     commander.start_mission(1, TEAM_ID, TAKEOFF_ALT);
     std::cout << "[Main] Görev döngüsü aktif (Ctrl+C ile durdur)\n";
 
-    auto last_marker_try = std::chrono::steady_clock::now();
+    auto last_marker_try      = std::chrono::steady_clock::now();
+    auto last_landing_pad_try = std::chrono::steady_clock::now();
 
     while (!g_stop && !commander.is_mission_complete()) {
         auto t0 = steady_clock::now();
+
+        {
+            auto now = std::chrono::steady_clock::now();
+            if (now - last_landing_pad_try >= 150ms) {
+                cv::Mat frame;
+                if (vision.capture_frame(frame) && !frame.empty()
+                    && !members.empty() && members[0])
+                {
+                    // Kırmızı
+                    cv::Point3f red_pad = vision.detect_landing_pad(frame, "kirmizi");
+                    if (red_pad.x >= 0.f) {
+                        Eigen::Vector3d d0 = members[0]->get_position_ned();
+                        float scale = 0.015f;
+                        float ox = red_pad.x - frame.cols / 2.f;
+                        float oy = red_pad.y - frame.rows / 2.f;
+                        Eigen::Vector3d rp = d0 + Eigen::Vector3d(oy*scale, ox*scale, 0);
+                        if (!saved_lz_colors.count("kirmizi")) {
+                            commander.register_landing_zone({"kirmizi", rp});
+                            saved_lz_colors.insert("kirmizi");
+                            std::cerr << "[DETECT] Kirmizi pad: ("
+                                      << rp.x() << "," << rp.y() << ")\n";
+                        }
+                        std::lock_guard<std::mutex> lk(hud_mtx);
+                        hud.red_detected = true;
+                    }
+
+                    // Mavi
+                    cv::Point3f blue_pad = vision.detect_landing_pad(frame, "mavi");
+                    if (blue_pad.x >= 0.f) {
+                        Eigen::Vector3d d0 = members[0]->get_position_ned();
+                        float scale = 0.015f;
+                        float ox = blue_pad.x - frame.cols / 2.f;
+                        float oy = blue_pad.y - frame.rows / 2.f;
+                        Eigen::Vector3d bp = d0 + Eigen::Vector3d(oy*scale, ox*scale, 0);
+                        if (!saved_lz_colors.count("mavi")) {
+                            commander.register_landing_zone({"mavi", bp});
+                            saved_lz_colors.insert("mavi");
+                            std::cerr << "[DETECT] Mavi pad: ("
+                                      << bp.x() << "," << bp.y() << ")\n";
+                        }
+                        std::lock_guard<std::mutex> lk(hud_mtx);
+                        hud.blue_detected = true;
+                    }
+                }
+                last_landing_pad_try = now;
+            }
+        }
 
         if (commander.get_phase() == SwarmCommander::MissionPhase::AT_QR) {
             auto now = std::chrono::steady_clock::now();
@@ -339,11 +725,8 @@ int main(int argc, char* argv[]) {
 
                     std::vector<cv::Rect> rois;
                     rois.emplace_back(0, 0, frame.cols, frame.rows);
-
-                    int x = frame.cols / 5;
-                    int y = frame.rows / 6;
-                    int w = frame.cols * 3 / 5;
-                    int h = frame.rows * 3 / 5;
+                    int x = frame.cols / 5, y = frame.rows / 6;
+                    int w = frame.cols * 3 / 5, h = frame.rows * 3 / 5;
                     rois.emplace_back(x, y, w, h);
 
                     bool detected = false;
@@ -351,13 +734,8 @@ int main(int argc, char* argv[]) {
                     for (size_t i = 0; i < rois.size(); ++i) {
                         cv::Rect r = rois[i] & cv::Rect(0, 0, frame.cols, frame.rows);
                         if (r.width < 20 || r.height < 20) continue;
-
-                        // scan_and_decode() icinde cok-kandidat upscale zaten yapiliyor
                         cv::Mat roi = frame(r).clone();
-
-                        if (i == 1) {
-                            cv::imwrite("/tmp/qr_roi_latest.png", roi);
-                        }
+                        if (i == 1) cv::imwrite("/tmp/qr_roi_latest.png", roi);
 
                         Teknofest::QRData qr_data;
                         if (vision.scan_and_decode(roi, TEAM_ID, qr_data)) {
@@ -366,23 +744,15 @@ int main(int argc, char* argv[]) {
                                 std::cerr << "[MAIN] Bilinmeyen QR id=" << qr_data.qr_id << "\n";
                                 continue;
                             }
-
                             Teknofest::QRData resolved = it->second;
 
-                            // Ayrilma gorevi varsa ve renkli alan henuz kaydedilmediyse,
-                            // sim icin fallback olarak known_lzs'den register et.
                             if (resolved.separation_active && !resolved.landing_color.empty()) {
                                 if (!saved_lz_colors.count(resolved.landing_color)) {
                                     for (const auto& lz : known_lzs) {
                                         if (lz.color == resolved.landing_color) {
                                             commander.register_landing_zone(lz);
                                             saved_lz_colors.insert(lz.color);
-
-                                            std::cerr << "[PAD] Fallback register color=" << lz.color
-                                                    << " ned=(" << lz.position_ned(0)
-                                                    << "," << lz.position_ned(1)
-                                                    << "," << lz.position_ned(2)
-                                                    << ")\n";
+                                            std::cerr << "[PAD] Fallback: " << lz.color << "\n";
                                             break;
                                         }
                                     }
@@ -390,16 +760,17 @@ int main(int argc, char* argv[]) {
                             }
 
                             {
-                                std::lock_guard<std::mutex> lk(ui_mtx);
-                                ui_last_qr_info =
-                                    "QR ID: " + std::to_string(resolved.qr_id) +
-                                    "  NEXT: " + std::to_string(resolved.next_qr_id);
-                                ui_qr_timer = 120;
+                                std::lock_guard<std::mutex> lk(hud_mtx);
+                                hud.qr_id        = resolved.qr_id;
+                                hud.next_qr_id   = resolved.next_qr_id;
+                                hud.gorev_icerik = qr_task_desc(resolved.qr_id);
+                                hud.qr_timer     = 200;
+                                hud.qr_bbox      = rois[i];
+                                hud.qr_bbox_valid = true;
                             }
 
                             std::cerr << "[MAIN] QR decode OK qr_id=" << resolved.qr_id
-                                    << " next=" << resolved.next_qr_id << "\n";
-
+                                      << " next=" << resolved.next_qr_id << "\n";
                             commander.on_qr_detected(resolved);
                             detected = true;
                             break;
@@ -408,10 +779,15 @@ int main(int argc, char* argv[]) {
 
                     if (!detected) {
                         std::cerr << "[MAIN] QR decode FAIL\n";
+                        std::lock_guard<std::mutex> lk(hud_mtx);
+                        hud.qr_bbox_valid = false;
                     }
                 }
                 last_marker_try = now;
             }
+        } else {
+            std::lock_guard<std::mutex> lk(hud_mtx);
+            hud.qr_bbox_valid = false;
         }
 
         if (semi_auto) {
@@ -422,35 +798,26 @@ int main(int argc, char* argv[]) {
             if (tick_cnt == 220) commander.joystick_move(0, 0.5f, 0, 0);
             if (tick_cnt == 280) commander.joystick_move(0, 0, 0, 15.0f);
         }
+
         if (!members.empty() && members[0]) {
             Eigen::Vector3d drone0_pos = members[0]->get_position_ned();
-
             for (const auto& lz : known_lzs) {
-                if (saved_lz_colors.count(lz.color)) {
-                    continue;
-                }
-
-                double d = planar_dist_ned(drone0_pos, lz.position_ned);
-
-                // Sim shortcut: drone0 bu pad'e yeterince yaklaşınca "kaydedildi" say
-                if (d < 12.0) {
+                if (saved_lz_colors.count(lz.color)) continue;
+                if (planar_dist_ned(drone0_pos, lz.position_ned) < 12.0) {
                     commander.register_landing_zone(lz);
                     saved_lz_colors.insert(lz.color);
-
-                    std::cerr << "[PAD] Kaydedildi color=" << lz.color
-                            << " ned=(" << lz.position_ned(0)
-                            << "," << lz.position_ned(1)
-                            << "," << lz.position_ned(2)
-                            << ") by drone0\n";
+                    std::cerr << "[PAD] Kaydedildi: " << lz.color << "\n";
+                    std::lock_guard<std::mutex> lk2(hud_mtx);
+                    if (lz.color == "kirmizi") hud.red_detected  = true;
+                    if (lz.color == "mavi")    hud.blue_detected = true;
                 }
             }
         }
+
         commander.tick();
 
         auto elapsed = duration_cast<milliseconds>(steady_clock::now() - t0);
-        if (elapsed < 50ms) {
-            std::this_thread::sleep_for(50ms - elapsed);
-        }
+        if (elapsed < 50ms) std::this_thread::sleep_for(50ms - elapsed);
     }
 
     show_window = false;

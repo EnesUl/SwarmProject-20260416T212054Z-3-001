@@ -91,7 +91,6 @@ static bool extract_object(const std::string& src, const std::string& key, std::
     return false;
 }
 
-// quirc ile tek attempt
 static bool quirc_decode_from_gray(const cv::Mat& gray, std::string& out_payload) {
     if (gray.empty() || gray.type() != CV_8UC1) return false;
 
@@ -251,14 +250,12 @@ QRData VisionSystem::parse_qr_json(const std::string& json_str, int team_id) {
         extract_int(s, "id", out.qr_id);
     if (out.qr_id <= 0) return out;
 
-    // Next QR
     if (!extract_int(s, "n", out.next_qr_id)) {
         std::string sonraki_obj;
         if (extract_object(s, "sonraki_qr", sonraki_obj))
             extract_int(sonraki_obj, "team_" + std::to_string(team_id), out.next_qr_id);
     }
 
-    // Formation
     std::string tip;
     bool form_short = false;
     if (extract_string(s, "f", tip)) { form_short = true; }
@@ -291,11 +288,9 @@ QRData VisionSystem::parse_qr_json(const std::string& json_str, int team_id) {
         }
     } else { out.altitude_active = true; }
 
-    // Wait
     if (!extract_float(s, "w", out.wait_seconds))
         extract_float(s, "bekleme_suresi_s", out.wait_seconds);
 
-    // Maneuver
     bool p_ok = extract_float(s, "p", out.maneuver_pitch_deg);
     bool r_ok = extract_float(s, "r", out.maneuver_roll_deg);
     if (p_ok || r_ok) { out.maneuver_active = true; }
@@ -311,7 +306,6 @@ QRData VisionSystem::parse_qr_json(const std::string& json_str, int team_id) {
         }
     }
 
-    // Separation
     int sep_short = 0;
     if (extract_int(s, "sep", sep_short)) {
         out.separation_active = (sep_short != 0);

@@ -257,45 +257,79 @@ bool SwarmMember::land()
 
 bool SwarmMember::separate_and_land(const Eigen::Vector3d& lz_ned, float wait_s)
 {
-    // Mesafeye göre dinamik step_limit: her adım ~0.8m, timeout max 120s
+    const float CLEARANCE_M = 5.0f;
+    float clearance_down = _current_ned.z() - CLEARANCE_M;
+
+    std::cout << "[İHA " << _id << "] SEP FAZ1: Guvenli irtifa "
+              << "z_hedef=" << clearance_down << "\n";
     {
-        Eigen::Vector3d init_diff = lz_ned - _current_ned;
-        init_diff.z() = 0.0;
-        float dist_m = static_cast<float>(init_diff.norm());
-        // En az 300 adım (60s), ya da mesafe/0.8m kadar adım
-        int step_limit = std::max(300, static_cast<int>(dist_m / 0.8f) + 50);
-
-        std::cout << "[İHA " << _id << "] Pad hedef: N=" << lz_ned.x()
-                  << " E=" << lz_ned.y() << " dist=" << dist_m << "m"
-                  << " step_limit=" << step_limit << "\n";
-
-        for (int i = 0; i < step_limit; ++i) {
-            Eigen::Vector3d diff = lz_ned - _current_ned;
-            diff.z() = 0.0;
-
-            if (diff.norm() < 0.5f) {
-                std::cout << "[İHA " << _id << "] Pad üstüne gelindi, iniş başlıyor\n";
+        auto t0 = std::chrono::steady_clock::now();
+        while (std::chrono::steady_clock::now() - t0 < 15s) {
+            Eigen::Vector3d climb_target = _current_ned;
+            climb_target.z() = clearance_down;
+            update_target(climb_target, _target_yaw_deg);
+            if (_current_ned.z() < clearance_down + 0.3f) {
+                std::cout << "[İHA " << _id << "] SEP FAZ1 OK\n";
                 break;
             }
-
-            // Hız: uzakta 2m/adım, yakında 0.5m/adım (daha hassas)
-            float step_size = (diff.norm() > 5.0f) ? 2.0f : 0.8f;
-            Eigen::Vector3d step_target = _current_ned + diff.normalized() * step_size;
-            step_target.z() = _current_ned.z();  // irtifayı koru
-
-            update_target(step_target, _target_yaw_deg);
-            std::this_thread::sleep_for(200ms);
+            std::this_thread::sleep_for(150ms);
         }
     }
 
+    {
+        Eigen::Vector3d lateral_target = lz_ned;
+        lateral_target.z() = clearance_down;
+
+        std::cout << "[İHA " << _id << "] SEP FAZ2: Pad ustune gidiliyor ("
+                  << lz_ned.x() << "," << lz_ned.y() << ")\n";
+
+        auto t2 = std::chrono::steady_clock::now();
+        while (std::chrono::steady_clock::now() - t2 < 60s) {
+            update_target(lateral_target, _target_yaw_deg);
+            Eigen::Vector3d d = lz_ned - _current_ned;
+            d.z() = 0.0;
+            if (d.norm() < 0.3f) {
+                std::cout << "[İHA " << _id << "] SEP FAZ2 OK dist=" << d.norm() << "\n";
+                break;
+            }
+            std::this_thread::sleep_for(100ms);
+        }
+        std::this_thread::sleep_for(1s);
+    }
+
+    {
+        Eigen::Vector3d low_target = lz_ned;
+        low_target.z() = -2.0f;
+
+        std::cout << "[İHA " << _id << "] SEP FAZ3: Alcak hover 2m\n";
+        auto t3 = std::chrono::steady_clock::now();
+        while (std::chrono::steady_clock::now() - t3 < 15s) {
+            update_target(low_target, _target_yaw_deg);
+            if (_current_ned.z() > -2.5f) {
+                std::cout << "[İHA " << _id << "] SEP FAZ3 OK z=" << _current_ned.z() << "\n";
+                break;
+            }
+            std::this_thread::sleep_for(150ms);
+        }
+        std::this_thread::sleep_for(500ms);
+    }
+
+    std::cout << "[İHA " << _id << "] SEP FAZ4: Inis\n";
     land();
+
+    std::cout << "[İHA " << _id << "] SEP FAZ5: Yerde " << wait_s << "s bekleniyor\n";
     std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(wait_s * 1000)));
 
-    // Re-arm: health check geçmesini bekle (max 30s)
-    std::cout << "[İHA " << _id << "] Re-arm bekleniyor (health check)...\n";
+    std::cout << "[İHA " << _id << "] SEP FAZ6: Disarm\n";
+    {
+        _action->disarm();
+        std::this_thread::sleep_for(3s);  // motorların durması için bekle
+    }
+
+    std::cout << "[İHA " << _id << "] SEP FAZ7: Health check\n";
     {
         auto t0 = std::chrono::steady_clock::now();
-        while (std::chrono::steady_clock::now() - t0 < std::chrono::seconds(30)) {
+        while (std::chrono::steady_clock::now() - t0 < 30s) {
             if (_telemetry->health_all_ok()) break;
             std::this_thread::sleep_for(500ms);
         }
@@ -308,17 +342,17 @@ bool SwarmMember::separate_and_land(const Eigen::Vector3d& lz_ned, float wait_s)
         std::cerr << "[İHA " << _id << "] Re-arm retry " << retry
                   << ", code=" << action_code(r) << "\n";
         std::this_thread::sleep_for(2s);
-        if (retry == 4) _prime_offboard_stream(10, 100);  // PX4'ü uyandır
+        if (retry == 4) _prime_offboard_stream(10, 100);
     }
 
     if (!armed) {
-        std::cerr << "[İHA " << _id << "] Re-arm başarısız, rejoin iptal.\n";
+        std::cerr << "[İHA " << _id << "] Re-arm başarısız.\n";
         _state = State::ERROR;
         return false;
     }
     _state = State::ARMED;
 
-    // Kalkış
+    std::cout << "[İHA " << _id << "] SEP FAZ8: Kalkis " << _takeoff_alt_m << "m\n";
     _action->set_takeoff_altitude(_takeoff_alt_m);
     for (int retry = 0; retry < 3; ++retry) {
         auto r = _action->takeoff();
@@ -327,10 +361,9 @@ bool SwarmMember::separate_and_land(const Eigen::Vector3d& lz_ned, float wait_s)
         std::this_thread::sleep_for(2s);
     }
 
-    // İrtifa bekle
     float tgt_down = -_takeoff_alt_m * 0.35f;
     auto t1 = std::chrono::steady_clock::now();
-    while (std::chrono::steady_clock::now() - t1 < std::chrono::seconds(20)) {
+    while (std::chrono::steady_clock::now() - t1 < 20s) {
         if (_current_ned.z() < tgt_down) break;
         std::this_thread::sleep_for(300ms);
     }
