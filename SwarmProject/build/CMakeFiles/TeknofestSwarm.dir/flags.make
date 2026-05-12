@@ -5,13 +5,13 @@
 # compile CXX with /usr/bin/c++
 C_DEFINES = -DHAS_GZ_TRANSPORT
 
-C_INCLUDES = -I/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include -I/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc -isystem /usr/local/include/mavsdk -isystem /usr/include/eigen3 -isystem /usr/include/opencv4 -isystem /usr/include/gz/transport13 -isystem /usr/include/gz/utils2 -isystem /usr/include/gz/msgs10 -isystem /usr/include/gz/math7 -isystem /usr/include/uuid
+C_INCLUDES = -I/home/aylin/SwarmProject-SÜRÜ/SwarmProject/include -I/home/aylin/SwarmProject-SÜRÜ/SwarmProject/third_party/quirc -isystem /usr/local/include/mavsdk -isystem /usr/include/eigen3 -isystem /usr/include/opencv4 -isystem /usr/include/gz/transport13 -isystem /usr/include/gz/utils2 -isystem /usr/include/gz/msgs10 -isystem /usr/include/gz/math7 -isystem /usr/include/uuid
 
 C_FLAGS = -I/usr/include/uuid
 
 CXX_DEFINES = -DHAS_GZ_TRANSPORT
 
-CXX_INCLUDES = -I/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include -I/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc -isystem /usr/local/include/mavsdk -isystem /usr/include/eigen3 -isystem /usr/include/opencv4 -isystem /usr/include/gz/transport13 -isystem /usr/include/gz/utils2 -isystem /usr/include/gz/msgs10 -isystem /usr/include/gz/math7 -isystem /usr/include/uuid
+CXX_INCLUDES = -I/home/aylin/SwarmProject-SÜRÜ/SwarmProject/include -I/home/aylin/SwarmProject-SÜRÜ/SwarmProject/third_party/quirc -isystem /usr/local/include/mavsdk -isystem /usr/include/eigen3 -isystem /usr/include/opencv4 -isystem /usr/include/gz/transport13 -isystem /usr/include/gz/utils2 -isystem /usr/include/gz/msgs10 -isystem /usr/include/gz/math7 -isystem /usr/include/uuid
 
 CXX_FLAGS = -I/usr/include/uuid -std=gnu++17
 

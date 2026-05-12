@@ -1,5 +1,5 @@
 CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/src/main.cpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/src/main.cpp \
  /usr/include/stdc-predef.h /usr/local/include/mavsdk/mavsdk.h \
  /usr/include/c++/11/string \
  /usr/include/x86_64-linux-gnu/c++/11/bits/c++config.h \
@@ -629,8 +629,8 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: \
  /usr/include/opencv4/opencv2/video.hpp \
  /usr/include/opencv4/opencv2/video/tracking.hpp \
  /usr/include/opencv4/opencv2/video/background_segm.hpp \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include/SwarmCommander.hpp \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include/Common.hpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/include/SwarmCommander.hpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/include/Common.hpp \
  /usr/include/eigen3/Eigen/Dense /usr/include/eigen3/Eigen/Core \
  /usr/include/eigen3/Eigen/src/Core/util/DisableStupidWarnings.h \
  /usr/include/eigen3/Eigen/src/Core/util/Macros.h \
@@ -818,12 +818,12 @@ CMakeFiles/TeknofestSwarm.dir/src/main.cpp.o: \
  /usr/include/eigen3/Eigen/src/Eigenvalues/GeneralizedEigenSolver.h \
  /usr/include/eigen3/Eigen/src/Eigenvalues/RealQZ.h \
  /usr/include/eigen3/Eigen/src/Eigenvalues/MatrixBaseEigenvalues.h \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include/SwarmMember.hpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/include/SwarmMember.hpp \
  /usr/local/include/mavsdk/plugins/action/action.h \
  /usr/local/include/mavsdk/plugin_base.h \
  /usr/local/include/mavsdk/plugins/offboard/offboard.h \
  /usr/local/include/mavsdk/plugins/telemetry/telemetry.h \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include/VisionSystem.hpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/include/VisionSystem.hpp \
  /usr/include/gz/msgs10/gz/msgs/image.pb.h \
  /usr/include/gz/msgs10/gz/msgs/Export.hh \
  /usr/include/gz/msgs10/gz/msgs/detail/Export.hh \

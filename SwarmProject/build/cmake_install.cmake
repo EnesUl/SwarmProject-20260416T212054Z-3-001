@@ -1,4 +1,4 @@
-# Install script for directory: /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject
+# Install script for directory: /home/aylin/SwarmProject-SÜRÜ/SwarmProject
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -50,5 +50,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/home/aylin/SwarmProject-SÜRÜ/SwarmProject/build/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

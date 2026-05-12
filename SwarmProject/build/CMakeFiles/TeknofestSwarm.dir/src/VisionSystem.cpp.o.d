@@ -1,8 +1,8 @@
 CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o: \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/src/VisionSystem.cpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/src/VisionSystem.cpp \
  /usr/include/stdc-predef.h \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include/VisionSystem.hpp \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include/Common.hpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/include/VisionSystem.hpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/include/Common.hpp \
  /usr/include/eigen3/Eigen/Dense /usr/include/eigen3/Eigen/Core \
  /usr/include/eigen3/Eigen/src/Core/util/DisableStupidWarnings.h \
  /usr/include/eigen3/Eigen/src/Core/util/Macros.h \
@@ -681,4 +681,4 @@ CMakeFiles/TeknofestSwarm.dir/src/VisionSystem.cpp.o: \
  /usr/include/gz/transport13/gz/transport/detail/Node.hh \
  /usr/include/gz/msgs10/gz/msgs/empty.pb.h \
  /usr/include/gz/msgs10/gz/msgs/details/empty.pb.h \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/quirc.h
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/third_party/quirc/quirc.h

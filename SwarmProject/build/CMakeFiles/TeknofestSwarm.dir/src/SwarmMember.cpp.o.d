@@ -1,7 +1,7 @@
 CMakeFiles/TeknofestSwarm.dir/src/SwarmMember.cpp.o: \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/src/SwarmMember.cpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/src/SwarmMember.cpp \
  /usr/include/stdc-predef.h \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/include/SwarmMember.hpp \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/include/SwarmMember.hpp \
  /usr/local/include/mavsdk/mavsdk.h /usr/include/c++/11/string \
  /usr/include/x86_64-linux-gnu/c++/11/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/11/bits/os_defines.h \

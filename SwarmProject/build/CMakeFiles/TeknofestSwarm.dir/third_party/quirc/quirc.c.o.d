@@ -1,5 +1,5 @@
 CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o: \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/quirc.c \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/third_party/quirc/quirc.c \
  /usr/include/stdc-predef.h /usr/include/stdlib.h \
  /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
  /usr/include/features.h /usr/include/features-time64.h \
@@ -43,9 +43,9 @@ CMakeFiles/TeknofestSwarm.dir/third_party/quirc/quirc.c.o: \
  /usr/include/x86_64-linux-gnu/bits/types/locale_t.h \
  /usr/include/x86_64-linux-gnu/bits/types/__locale_t.h \
  /usr/include/strings.h \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/quirc_internal.h \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/third_party/quirc/quirc_internal.h \
  /usr/include/assert.h \
- /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/third_party/quirc/quirc.h \
+ /home/aylin/SwarmProject-SÜRÜ/SwarmProject/third_party/quirc/quirc.h \
  /usr/lib/gcc/x86_64-linux-gnu/11/include/stdint.h /usr/include/stdint.h \
  /usr/include/x86_64-linux-gnu/bits/wchar.h \
  /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h

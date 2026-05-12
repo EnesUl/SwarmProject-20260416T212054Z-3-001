@@ -155,6 +155,7 @@ static cv::Scalar phase_color(SwarmCommander::MissionPhase ph) {
     }
 }
 
+// QR görev içeriği açıklaması
 static std::string qr_task_desc(int id) {
     switch (id) {
         case 1: return "OkBasi Formasyon | Irtifa 3m | 3s Bekle";
@@ -167,6 +168,7 @@ static std::string qr_task_desc(int id) {
     }
 }
 
+// HUD için paylaşılan durum
 struct HudState {
     int  qr_id        = 0;
     int  next_qr_id   = 0;
@@ -318,6 +320,7 @@ int main(int argc, char* argv[]) {
                 return {(int)px, (int)py};
             };
 
+
             cv::Mat hud0;
             if (got0) {
                 cv::resize(raw0, hud0, {800, 444});   // 480 - 36(üst) = 444 → sonra bant
@@ -373,7 +376,6 @@ int main(int argc, char* argv[]) {
                 if (hud.qr_bbox_valid &&
                     ph == SwarmCommander::MissionPhase::AT_QR) {
                     cv::Rect box = hud.qr_bbox;
-                    // Görüntü orijinaline göre ölçekle, üst banda +36 offset
                     float sx = got0 ? (800.f / raw0.cols) : 1.f;
                     float sy = got0 ? (444.f / raw0.rows) : 1.f;
                     cv::Rect sbox(
@@ -389,6 +391,7 @@ int main(int argc, char* argv[]) {
                     cv::Point br = sbox.br();
                     cv::line(frame0, br, {br.x-clen, br.y}, cv::Scalar(0,255,80), 3);
                     cv::line(frame0, br, {br.x, br.y-clen}, cv::Scalar(0,255,80), 3);
+                    // Etiket
                     cv::putText(frame0, "QR ALGILANDI",
                                 {sbox.x, sbox.y - 8},
                                 cv::FONT_HERSHEY_SIMPLEX, 0.52,
@@ -422,6 +425,7 @@ int main(int argc, char* argv[]) {
                                 cv::Scalar(120,120,120), 1);
                 }
 
+                // Kırmızı
                 cv::Scalar rc = hud.red_detected
                                 ? cv::Scalar(40,40,230)
                                 : cv::Scalar(40,35,55);
@@ -490,6 +494,7 @@ int main(int argc, char* argv[]) {
                             {pt.x+3, pt.y-2},
                             cv::FONT_HERSHEY_SIMPLEX, 0.22, d_cols[di], 1);
             }
+
 
             cv::Mat hud2raw;
             if (got2) {
@@ -593,6 +598,7 @@ int main(int argc, char* argv[]) {
                 }
             }
 
+            // Alt bant drone2
             cv::rectangle(frame2, {0,bot}, {800,480}, cv::Scalar(10,10,14), -1);
             cv::line(frame2, {0,bot}, {800,bot}, cv::Scalar(60,40,40), 1);
 
@@ -617,6 +623,7 @@ int main(int argc, char* argv[]) {
                                 cv::Scalar(120,120,120), 1);
                 }
 
+                // Ayrilma aktif uyarısı
                 if (ph == SwarmCommander::MissionPhase::DRONE_SEPARATION && blink_on) {
                     cv::putText(frame2, "=== AYRILMA GOREVI AKTiF ===",
                                 {195, bot+68},
@@ -625,6 +632,7 @@ int main(int argc, char* argv[]) {
                 }
             }
 
+            // Drone2 mini-map (sağ alt)
             cv::Rect map2_rect(630, bot+4, 164, 70);
             cv::rectangle(frame2, map2_rect, cv::Scalar(22,22,30), -1);
             cv::rectangle(frame2, map2_rect, cv::Scalar(70,45,45), 1);
@@ -649,6 +657,7 @@ int main(int argc, char* argv[]) {
                 cv::circle(frame2, pt, 3, d_cols[di], -1);
             }
 
+            // ── Ekrana yaz ───────────────────────────────────────────
             cv::imshow("Drone0 HUD", frame0);
             cv::imshow("Drone2 HUD", frame2);
             if (cv::waitKey(1) == 27) {
@@ -746,6 +755,7 @@ int main(int argc, char* argv[]) {
                             }
                             Teknofest::QRData resolved = it->second;
 
+                            // Separation fallback
                             if (resolved.separation_active && !resolved.landing_color.empty()) {
                                 if (!saved_lz_colors.count(resolved.landing_color)) {
                                     for (const auto& lz : known_lzs) {
@@ -759,12 +769,14 @@ int main(int argc, char* argv[]) {
                                 }
                             }
 
+                            // HUD güncelle
                             {
                                 std::lock_guard<std::mutex> lk(hud_mtx);
                                 hud.qr_id        = resolved.qr_id;
                                 hud.next_qr_id   = resolved.next_qr_id;
                                 hud.gorev_icerik = qr_task_desc(resolved.qr_id);
                                 hud.qr_timer     = 200;
+                                // QR bbox: roi'nin frame içindeki konumu
                                 hud.qr_bbox      = rois[i];
                                 hud.qr_bbox_valid = true;
                             }

@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject
+CMAKE_SOURCE_DIR = /home/aylin/SwarmProject-SÜRÜ/SwarmProject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build
+CMAKE_BINARY_DIR = /home/aylin/SwarmProject-SÜRÜ/SwarmProject/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,9 +87,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/aylin/SwarmProject-SÜRÜ/SwarmProject/build/CMakeFiles /home/aylin/SwarmProject-SÜRÜ/SwarmProject/build//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/aylin/SwarmProject-20260416T212054Z-3-001/SwarmProject/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/aylin/SwarmProject-SÜRÜ/SwarmProject/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target

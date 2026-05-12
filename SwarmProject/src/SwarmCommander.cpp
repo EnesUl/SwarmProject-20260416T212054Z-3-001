@@ -373,6 +373,7 @@ std::vector<Eigen::Vector3d> SwarmCommander::get_formation_offsets(FormationType
             break;
 
         case FormationType::CIZGI: {
+            // Çarpışma önleme: minimum 6m güvenli mesafe
             float safe_g = std::max(g, 6.0f);
             o.push_back({0.0f,       0.0f, 0.0f});   // drone0: merkez
             o.push_back({0.0f, -safe_g,    0.0f});   // drone1: sol
@@ -386,6 +387,7 @@ std::vector<Eigen::Vector3d> SwarmCommander::get_formation_offsets(FormationType
     }
     return o;
 }
+
 
 Matrix3d SwarmCommander::get_rotation_matrix() const {
     double r = _state.roll_maneuver  * MathUtils::DEG_TO_RAD;

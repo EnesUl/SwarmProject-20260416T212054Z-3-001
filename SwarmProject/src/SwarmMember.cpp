@@ -294,6 +294,7 @@ bool SwarmMember::separate_and_land(const Eigen::Vector3d& lz_ned, float wait_s)
             }
             std::this_thread::sleep_for(100ms);
         }
+        // Pad üstünde 1s stabilizasyon
         std::this_thread::sleep_for(1s);
     }
 
