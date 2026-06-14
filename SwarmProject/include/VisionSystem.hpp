@@ -26,6 +26,12 @@ public:
     Teknofest::QRData parse_qr_json(const std::string& json_str, int team_id);
     Teknofest::QRData scan_for_qr(cv::Mat frame);
 
+    // YENİ: çok-kareli teyit. Aynı qr_id 'votes_needed' kez ardışık
+    // okunmadan true dönmez (yanlış/kısmi okuma korumas — gerçek uçuş).
+    bool scan_and_decode_voted(cv::Mat frame, int team_id,
+                               Teknofest::QRData& out, int votes_needed = 2);
+    void reset_vote();
+
     cv::Point3f detect_landing_pad(cv::Mat frame, std::string color);
 
     void on_gz_image_raw(const uint8_t* data, int width, int height, int channels);
@@ -43,4 +49,9 @@ private:
 
     const float KNOWN_PAD_DIAMETER = 0.5f;
     const float FOCAL_LENGTH = 800.0f;
+
+    // Multi-frame voting durumu
+    int _vote_last_id    = -1;
+    int _vote_count      = 0;
+    Teknofest::QRData _vote_data{};
 };

@@ -8,18 +8,24 @@ find_package(MAVSDK REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(OpenCV REQUIRED)
 
-find_package(gz-transport13 REQUIRED)
-find_package(gz-msgs10 QUIET)
-if(NOT gz-msgs10_FOUND)
-    find_package(gz-msgs9 QUIET)
-    if(gz-msgs9_FOUND)
-        set(GZ_MSGS_LIB gz-msgs9::gz-msgs9)
+# Gazebo transport SADECE SITL için gerekli. Gerçek uçuşta (v4l2 kamera)
+# kullanılmıyor. Bulunamazsa GZ desteği olmadan da derlenir.
+find_package(gz-transport13 QUIET)
+if(gz-transport13_FOUND)
+    find_package(gz-msgs10 QUIET)
+    if(NOT gz-msgs10_FOUND)
+        find_package(gz-msgs9 QUIET)
+        if(gz-msgs9_FOUND)
+            set(GZ_MSGS_LIB gz-msgs9::gz-msgs9)
+        endif()
+    else()
+        set(GZ_MSGS_LIB gz-msgs10::gz-msgs10)
     endif()
+    add_definitions(-DHAS_GZ_TRANSPORT)
+    message(STATUS "GZ transport bulundu - SITL kamera desteği aktif")
 else()
-    set(GZ_MSGS_LIB gz-msgs10::gz-msgs10)
+    message(STATUS "GZ transport YOK - sadece v4l2 (gerçek kamera) modu")
 endif()
-
-add_definitions(-DHAS_GZ_TRANSPORT)
 
 file(GLOB QUIRC_SRC third_party/quirc/*.c)
 
@@ -40,6 +46,14 @@ target_link_libraries(TeknofestSwarm
     MAVSDK::mavsdk
     Eigen3::Eigen
     ${OpenCV_LIBS}
-    gz-transport13::gz-transport13
-    ${GZ_MSGS_LIB}
 )
+
+if(gz-transport13_FOUND)
+    target_link_libraries(TeknofestSwarm
+        gz-transport13::gz-transport13
+        ${GZ_MSGS_LIB}
+    )
+endif()
+
+# config klasörünü build yanına kopyala
+file(COPY ${CMAKE_SOURCE_DIR}/config DESTINATION ${CMAKE_BINARY_DIR})

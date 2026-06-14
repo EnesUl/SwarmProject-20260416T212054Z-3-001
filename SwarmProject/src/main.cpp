@@ -155,7 +155,6 @@ static cv::Scalar phase_color(SwarmCommander::MissionPhase ph) {
     }
 }
 
-// QR görev içeriği açıklaması
 static std::string qr_task_desc(int id) {
     switch (id) {
         case 1: return "OkBasi Formasyon | Irtifa 3m | 3s Bekle";
@@ -168,7 +167,6 @@ static std::string qr_task_desc(int id) {
     }
 }
 
-// HUD için paylaşılan durum
 struct HudState {
     int  qr_id        = 0;
     int  next_qr_id   = 0;
@@ -206,7 +204,16 @@ int main(int argc, char* argv[]) {
     std::cout << "[Main] Sistemler bekleniyor..." << std::endl;
     if (!wait_for_systems(mav, DRONE_COUNT)) return -1;
 
-    SwarmCommander commander;
+    // Davranış ayarları (çarpışma önleme + dönüş yumuşatma).
+    // İstersen bu değerleri buradan elle değiştirebilirsin.
+    Teknofest::SwarmConfig swcfg;
+    swcfg.nav_speed_mps       = 4.0f;
+    swcfg.yaw_slew_dps        = 45.0f;   // yaw dönüş hız limiti (ani dönüş engelle)
+    swcfg.maneuver_slew_dps   = 30.0f;
+    swcfg.safety_radius_m     = 2.5f;    // çarpışma itme mesafesi
+    swcfg.collision_avoid_on  = true;
+    swcfg.min_formation_gap_m = 3.0f;
+    SwarmCommander commander(swcfg);
 
     auto systems = mav.systems();
     std::sort(systems.begin(), systems.end(),
@@ -657,7 +664,6 @@ int main(int argc, char* argv[]) {
                 cv::circle(frame2, pt, 3, d_cols[di], -1);
             }
 
-            // ── Ekrana yaz ───────────────────────────────────────────
             cv::imshow("Drone0 HUD", frame0);
             cv::imshow("Drone2 HUD", frame2);
             if (cv::waitKey(1) == 27) {
@@ -674,6 +680,7 @@ int main(int argc, char* argv[]) {
 
     auto last_marker_try      = std::chrono::steady_clock::now();
     auto last_landing_pad_try = std::chrono::steady_clock::now();
+    auto last_tick            = std::chrono::steady_clock::now();
 
     while (!g_stop && !commander.is_mission_complete()) {
         auto t0 = steady_clock::now();
@@ -747,7 +754,7 @@ int main(int argc, char* argv[]) {
                         if (i == 1) cv::imwrite("/tmp/qr_roi_latest.png", roi);
 
                         Teknofest::QRData qr_data;
-                        if (vision.scan_and_decode(roi, TEAM_ID, qr_data)) {
+                        if (vision.scan_and_decode_voted(roi, TEAM_ID, qr_data, 2)) {
                             auto it = qr_map.find(qr_data.qr_id);
                             if (it == qr_map.end()) {
                                 std::cerr << "[MAIN] Bilinmeyen QR id=" << qr_data.qr_id << "\n";
@@ -798,6 +805,7 @@ int main(int argc, char* argv[]) {
                 last_marker_try = now;
             }
         } else {
+            vision.reset_vote();
             std::lock_guard<std::mutex> lk(hud_mtx);
             hud.qr_bbox_valid = false;
         }
@@ -826,7 +834,10 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        commander.tick();
+        auto now_tick = steady_clock::now();
+        float dt = duration_cast<duration<float>>(now_tick - last_tick).count();
+        last_tick = now_tick;
+        commander.tick(dt);
 
         auto elapsed = duration_cast<milliseconds>(steady_clock::now() - t0);
         if (elapsed < 50ms) std::this_thread::sleep_for(50ms - elapsed);

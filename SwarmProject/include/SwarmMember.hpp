@@ -8,6 +8,7 @@
 #include <memory>
 #include <string>
 #include <atomic>
+#include <chrono>
 
 class SwarmMember {
 public:
@@ -37,7 +38,15 @@ public:
     bool is_airborne() const;
     bool wait_until_ready(int timeout_sec = 120);
 
-    float _takeoff_alt_m = 0.0f;  // For separate_and_land re-joining
+    void set_owned_by_thread(bool owned) { _owned_by_thread = owned; }
+    bool is_owned_by_thread() const { return _owned_by_thread; }
+
+    double seconds_since_last_telemetry() const;
+    bool   telemetry_alive(double timeout_s) const;
+    void   trigger_failsafe();       
+    bool   return_to_launch();      
+
+    float _takeoff_alt_m = 0.0f;
 
 private:
     int _id;
@@ -52,6 +61,12 @@ private:
     mutable Eigen::Vector3d _current_ned{0, 0, 0};
     std::atomic<State> _state{State::IDLE};
 
+    std::atomic<bool> _owned_by_thread{false};
+
+    // Telemetri son-görülme zamanı (failsafe için)
+    mutable std::atomic<long long> _last_telemetry_ms{0};
+
     void _setup_telemetry_callbacks();
     bool _prime_offboard_stream(int repeat = 40, int delay_ms = 50);
+    void _mark_telemetry();
 };

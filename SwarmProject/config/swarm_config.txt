@@ -1,0 +1,30 @@
+
+# Drone bağlantıları (sırayla drone 0,1,2). 
+# conn serial:///dev/ttyUSB0:57600
+# conn serial:///dev/ttyUSB1:57600
+# conn serial:///dev/ttyUSB2:57600
+
+# --- SITL / WiFi (varsayılan) ---
+conn udpin://0.0.0.0:14540
+conn udpin://0.0.0.0:14541
+conn udpin://0.0.0.0:14542
+
+# Görev parametreleri
+team_id      1
+takeoff_alt  4.0
+
+# Davranış (boş bırakılırsa Common.hpp default'ları geçerli dikkat et buraya)
+nav_speed_mps        4.0
+max_climb_mps        1.5
+yaw_slew_dps         45.0
+maneuver_slew_dps    30.0
+safety_radius_m      2.5
+avoid_gain           1.2
+min_formation_gap_m  3.0
+telemetry_loss_timeout_s 1.5
+
+# Kamera kaynağı:
+#  SITL  -> gz topic:  /drone0/camera
+#  Gerçek-> v4l2 index: 0  (companion kamerası)
+camera_mode  gz          # gz | v4l2
+camera_src   /drone0/camera

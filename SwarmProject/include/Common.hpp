@@ -4,15 +4,15 @@
 #include <vector>
 #include <string>
 #include <cmath>
-#include <stdio.h>
+#include <cstdio>
 
 namespace Teknofest {
 
-enum class FormationType { 
-    OKBASI, 
-    CIZGI, 
+enum class FormationType {
+    OKBASI,
+    CIZGI,
     V_TIPI,
-    BELIRSIZ 
+    BELIRSIZ
 };
 
 enum class MissionPhase {
@@ -27,7 +27,8 @@ enum class MissionPhase {
     DRONE_SEPARATION,
     RETURN_HOME,
     LAND,
-    COMPLETE
+    COMPLETE,
+    ABORT         
 };
 
 struct SwarmState {
@@ -41,10 +42,9 @@ struct SwarmState {
 };
 
 struct QRData {
-    // Kimlik
-    int qr_id    = 0;
-    int team_id  = 0;
-    int next_qr_id = -1;        // 0 → home'a dön
+    int qr_id      = 0;
+    int team_id    = 0;
+    int next_qr_id = -1;          // 0 - home'a dön
 
     Eigen::Vector3d position_ned{0, 0, 0};
 
@@ -57,26 +57,55 @@ struct QRData {
     float maneuver_roll_deg  = 0.0f;
 
     bool  altitude_active = false;
-    float new_altitude_m  = 15.0f;   
+    float new_altitude_m  = 15.0f;
+
     float wait_seconds = 0.0f;
-    bool  separation_active = false;
-    int   leave_drone_id    = -1;
-    std::string landing_color     = "";  // "kirmizi" | "mavi"
-    float separation_wait_s = 5.0f;
-    float new_altitude = -15.0f;
-    float maneuver_pitch = 0.0f;
-    float maneuver_roll  = 0.0f;
+
+    bool        separation_active = false;
+    int         leave_drone_id    = -1;
+    std::string landing_color     = "";   
+    float       separation_wait_s = 5.0f;
 };
 
-
 struct LandingZone {
-    std::string     color;        // "kirmizi" | "mavi"
+    std::string     color;       
     Eigen::Vector3d position_ned;
 };
 
 struct MathUtils {
     static constexpr double DEG_TO_RAD = M_PI / 180.0;
     static constexpr double RAD_TO_DEG = 180.0 / M_PI;
+
+    static float wrap180(float deg) {
+        while (deg > 180.0f)  deg -= 360.0f;
+        while (deg <= -180.0f) deg += 360.0f;
+        return deg;
+    }
+};
+
+//  GERÇEK UÇUŞ GÜVENLİK / DAVRANIŞ PARAMETRELERİ açıklamaları silmeyin unutulmasın
+
+struct SwarmConfig {
+    // --- Navigasyon hızları ---
+    float nav_speed_mps        = 4.0f;   // yatay seyir hızı
+    float max_climb_mps        = 1.5f;   // dikey hız sınırı
+    float arrive_radius_m      = 0.6f;   // hedefe varış toleransı
+
+    // --- Yaw / dönüş yumuşatma  ---
+    float yaw_slew_dps         = 45.0f;  // saniyede max yaw değişimi (derece)
+    float maneuver_slew_dps    = 30.0f;  // pitch/roll manevra açısı yumuşatma
+
+    // --- Çarpışma önleme (ceza -20*N önleme) ---
+    bool  collision_avoid_on   = true;
+    float safety_radius_m      = 2.5f;   // bu mesafenin altında itme başlar
+    float avoid_gain           = 1.2f;   // itme şiddeti
+    float avoid_max_push_m     = 1.5f;   // tek tickte max yana kaçış
+
+    // --- Formasyon güvenlik ---
+    float min_formation_gap_m  = 3.0f;   // gap bunun altına inmez (fiziksel güvenlik)
+
+    // --- Failsafe ---
+    float telemetry_loss_timeout_s = 1.5f; // bu süre health/pozisyon gelmezse ABORT
 };
 
 } // namespace Teknofest

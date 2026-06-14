@@ -334,7 +334,6 @@ bool VisionSystem::scan_and_decode(cv::Mat frame, int team_id, QRData& out) {
     else
         gray = frame.clone();
 
-    // 5 candidate: orijinal, 2x, 4x, Otsu@4x, AdaptiveThreshold@4x
     std::vector<cv::Mat> candidates;
     candidates.push_back(gray);
 
@@ -356,7 +355,6 @@ bool VisionSystem::scan_and_decode(cv::Mat frame, int team_id, QRData& out) {
                           cv::THRESH_BINARY, 31, 5);
     candidates.push_back(bin_adapt);
 
-    // emissive_map ile artık kontrast tam - ek sharpening de ekle
     cv::Mat sharp;
     cv::Mat kernel = (cv::Mat_<float>(3,3) <<
          0, -1,  0,
@@ -388,6 +386,38 @@ QRData VisionSystem::scan_for_qr(cv::Mat frame) {
     out.qr_id = -1;
     scan_and_decode(frame, 1, out);
     return out;
+}
+
+void VisionSystem::reset_vote() {
+    _vote_last_id = -1;
+    _vote_count   = 0;
+}
+
+bool VisionSystem::scan_and_decode_voted(cv::Mat frame, int team_id,
+                                         QRData& out, int votes_needed) {
+    QRData tmp{};
+    if (!scan_and_decode(frame, team_id, tmp)) {
+        return false; // bu karede okunamadı; sayacı koru (geçici kayıp)
+    }
+
+    if (tmp.qr_id == _vote_last_id) {
+        _vote_count++;
+    } else {
+        _vote_last_id = tmp.qr_id;
+        _vote_count   = 1;
+        _vote_data    = tmp;
+    }
+
+    if (_vote_count >= votes_needed) {
+        out = _vote_data;
+        std::cout << "[VisionSystem] QR teyit edildi (" << _vote_count
+                  << " kare): id=" << out.qr_id << "\n";
+        return true;
+    }
+
+    std::cout << "[VisionSystem] QR aday id=" << tmp.qr_id
+              << " oy=" << _vote_count << "/" << votes_needed << "\n";
+    return false;
 }
 
 cv::Point3f VisionSystem::detect_landing_pad(cv::Mat frame, std::string color) {
