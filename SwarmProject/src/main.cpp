@@ -11,6 +11,8 @@
 #include <mutex>
 #include <algorithm>
 #include <opencv2/opencv.hpp>
+#include <sys/select.h>
+#include <unistd.h>
 
 #include "SwarmCommander.hpp"
 #include "SwarmMember.hpp"
@@ -155,6 +157,7 @@ static cv::Scalar phase_color(SwarmCommander::MissionPhase ph) {
     }
 }
 
+// QR görev içeriği açıklaması
 static std::string qr_task_desc(int id) {
     switch (id) {
         case 1: return "OkBasi Formasyon | Irtifa 3m | 3s Bekle";
@@ -167,6 +170,7 @@ static std::string qr_task_desc(int id) {
     }
 }
 
+// HUD için paylaşılan durum
 struct HudState {
     int  qr_id        = 0;
     int  next_qr_id   = 0;
@@ -183,6 +187,21 @@ int main(int argc, char* argv[]) {
 
     bool semi_auto = (argc > 1 && std::string(argv[1]) == "semi");
     std::cout << "[Main] Mod: " << (semi_auto ? "YARI OTONOM" : "TAM OTONOM") << std::endl;
+
+    // QR okunamama davranışı argümanla seçilir:
+    //   (varsayılan)      -> MAP_FALLBACK (SADECE DEBUG)
+    //   qrfail=hold        -> HOLD_RETRY
+    //   qrfail=descend     -> DESCEND_RETRY
+    //   qrfail=abort       -> ABORT
+    //   qrfail=operator    -> OPERATOR (terminalde 'c'+Enter ile onay)
+    Teknofest::QrFailAction qr_fail = Teknofest::QrFailAction::MAP_FALLBACK;
+    for (int i = 1; i < argc; ++i) {
+        std::string a = argv[i];
+        if (a == "qrfail=hold")     qr_fail = Teknofest::QrFailAction::HOLD_RETRY;
+        else if (a == "qrfail=descend") qr_fail = Teknofest::QrFailAction::DESCEND_RETRY;
+        else if (a == "qrfail=abort")   qr_fail = Teknofest::QrFailAction::ABORT;
+        else if (a == "qrfail=operator")qr_fail = Teknofest::QrFailAction::OPERATOR;
+    }
 
     Mavsdk mav(Mavsdk::Configuration(mavsdk::ComponentType::GroundStation));
 
@@ -213,7 +232,16 @@ int main(int argc, char* argv[]) {
     swcfg.safety_radius_m     = 2.5f;    // çarpışma itme mesafesi
     swcfg.collision_avoid_on  = true;
     swcfg.min_formation_gap_m = 3.0f;
+    swcfg.qr_fail_action      = qr_fail;   // QR okunamazsa ne yapılacağı
     SwarmCommander commander(swcfg);
+
+    const char* qrf_name =
+        (qr_fail == Teknofest::QrFailAction::HOLD_RETRY)    ? "HOLD_RETRY" :
+        (qr_fail == Teknofest::QrFailAction::DESCEND_RETRY) ? "DESCEND_RETRY" :
+        (qr_fail == Teknofest::QrFailAction::ABORT)         ? "ABORT" :
+        (qr_fail == Teknofest::QrFailAction::OPERATOR)      ? "OPERATOR" :
+                                                              "MAP_FALLBACK (DEBUG)";
+    std::cout << "[Main] QR okunamama davranışı: " << qrf_name << std::endl;
 
     auto systems = mav.systems();
     std::sort(systems.begin(), systems.end(),
@@ -664,6 +692,7 @@ int main(int argc, char* argv[]) {
                 cv::circle(frame2, pt, 3, d_cols[di], -1);
             }
 
+            // ── Ekrana yaz ───────────────────────────────────────────
             cv::imshow("Drone0 HUD", frame0);
             cv::imshow("Drone2 HUD", frame2);
             if (cv::waitKey(1) == 27) {
@@ -684,6 +713,18 @@ int main(int argc, char* argv[]) {
 
     while (!g_stop && !commander.is_mission_complete()) {
         auto t0 = steady_clock::now();
+
+        // OPERATOR modu: terminalde 'c'+Enter -> devam onayı (non-blocking)
+        {
+            fd_set fds; FD_ZERO(&fds); FD_SET(STDIN_FILENO, &fds);
+            struct timeval tv{0, 0};
+            if (select(STDIN_FILENO + 1, &fds, nullptr, nullptr, &tv) > 0) {
+                char ch = 0;
+                if (read(STDIN_FILENO, &ch, 1) > 0 && (ch == 'c' || ch == 'C')) {
+                    commander.operator_confirm_continue();
+                }
+            }
+        }
 
         {
             auto now = std::chrono::steady_clock::now();

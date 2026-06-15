@@ -50,6 +50,12 @@ void SwarmCommander::request_abort(const std::string& reason) {
     transition(MissionPhase::ABORT);
 }
 
+void SwarmCommander::operator_confirm_continue() {
+    _operator_confirmed = true;
+    log("Operatör 'devam' onayı verdi.");
+}
+
+// ── Failsafe gözcüsü: herhangi bir drone telemetriyi kaybederse abort ──
 bool SwarmCommander::check_telemetry_health() {
     for (auto& m : _members) {
         if (!m->is_airborne()) continue;
@@ -141,15 +147,62 @@ void SwarmCommander::tick_at_qr() {
     push_setpoints();
 
     if (!_qr_fresh) {
-        if (_phase_timer > 8.0f) {
+        // QR henüz okunmadı: zaman aşımına kadar okumayı bekle.
+        if (_phase_timer <= _cfg.qr_read_timeout_s) return;
+
+        // Zaman aşıldı -> seçilen davranışı uygula.
+        switch (_cfg.qr_fail_action) {
+        case QrFailAction::MAP_FALLBACK: {  // SADECE DEBUG
             auto it = _qr_map.find(_current_qr_id);
             if (it != _qr_map.end()) {
-                std::cerr << "[Commander] QR " << _current_qr_id
-                          << " kamera ile okunamadi (8s) -> harita verisi\n";
+                std::cerr << "[Commander] (DEBUG) QR " << _current_qr_id
+                          << " okunamadi -> HARITA verisi\n";
                 _pending_qr = it->second; _qr_fresh = true;
             } else { return; }
-        } else { return; }
+            break;
+        }
+        case QrFailAction::HOLD_RETRY:
+            if (_qr_retry_count < _cfg.qr_max_retry) {
+                _qr_retry_count++; _phase_timer = 0.0f;
+                log("QR " + std::to_string(_current_qr_id) +
+                    " okunamadi -> HOLD tekrar " + std::to_string(_qr_retry_count));
+            } else {
+                request_abort("QR " + std::to_string(_current_qr_id) + " HOLD sonrasi okunamadi");
+            }
+            return;
+        case QrFailAction::DESCEND_RETRY:
+            if (_qr_retry_count < _cfg.qr_max_retry) {
+                _qr_retry_count++;
+                float new_alt = std::max(static_cast<float>(-_state.centroid.z()) - _cfg.qr_descend_step_m,
+                         _cfg.qr_descend_min_alt_m);
+                _state.centroid.z() = -new_alt; _phase_timer = 0.0f;
+                log("QR " + std::to_string(_current_qr_id) +
+                    " okunamadi -> ALCAL " + std::to_string(new_alt) + "m");
+            } else {
+                request_abort("QR " + std::to_string(_current_qr_id) + " DESCEND sonrasi okunamadi");
+            }
+            return;
+        case QrFailAction::OPERATOR:
+            if (_operator_confirmed) {
+                auto it = _qr_map.find(_current_qr_id);
+                if (it != _qr_map.end()) {
+                    log("Operatör onayı -> QR " + std::to_string(_current_qr_id) + " devam");
+                    _pending_qr = it->second; _qr_fresh = true; _operator_confirmed = false;
+                } else { return; }
+            } else {
+                if (((int)_phase_timer) % 3 == 0)
+                    log("QR " + std::to_string(_current_qr_id) +
+                        " okunamadi -> OPERATÖR onayı bekleniyor ('c'+Enter)");
+                return;
+            }
+            break;
+        case QrFailAction::ABORT:
+        default:
+            request_abort("QR " + std::to_string(_current_qr_id) + " okunamadi (ABORT)");
+            return;
+        }
     }
+    _qr_retry_count = 0;  // QR okundu, sonraki için sıfırla
 
     const QRData& qr = _pending_qr;
     if (qr.formation_active) {
@@ -205,6 +258,7 @@ void SwarmCommander::tick_altitude_change() {
     const QRData& qr = _pending_qr;
     float target_down  = -qr.new_altitude_m;
     float current_down = _state.centroid.z();
+    // dt-tabanlı, hız sınırlı dikey hareket
     float max_step = _cfg.max_climb_mps * _last_dt;
     float diff = target_down - current_down;
     float step = std::clamp(diff, -max_step, max_step);
@@ -268,7 +322,7 @@ void SwarmCommander::tick_separation() {
         }).detach();
     }
 
-    push_setpoints();  
+    push_setpoints();  // owner kontrolü push_setpoints içinde
 
     if (!_waiting_rejoin && _phase_timer > 2.0f) {
         _separation_started = false;
@@ -289,6 +343,7 @@ void SwarmCommander::tick_return_home() {
 }
 
 void SwarmCommander::tick_land() {
+    // dt-tabanlı kontrollü alçalma
     _state.centroid.z() += _cfg.max_climb_mps * _last_dt;
     push_setpoints();
     if (_state.centroid.z() >= -0.5f) {
@@ -299,7 +354,7 @@ void SwarmCommander::tick_land() {
 }
 
 void SwarmCommander::tick_abort() {
-    // Tüm dronelar güvenli moda (RTL/Land). Bir kez tetiklenecek.
+    // Tüm dronelar güvenli moda (RTL/Land). Bir kez tetikle.
     static bool fired = false;
     if (!fired) {
         fired = true;
@@ -310,7 +365,7 @@ void SwarmCommander::tick_abort() {
     }
 }
 
-// ── Joystick (yarı otonom yine dursun joystick kullanımı için) ─────────────────────────────────────
+// ── Joystick (yarı otonom) ─────────────────────────────────────
 void SwarmCommander::joystick_move(float pitch_d, float roll_d,
                                    float throttle_d, float yaw_d) {
     float yaw_rad = _state.yaw * MathUtils::DEG_TO_RAD;
@@ -328,32 +383,56 @@ void SwarmCommander::joystick_set_formation(FormationType f) {
     push_setpoints();
 }
 
+// ── Setpoint dağıtımı: formasyon + çarpışma önleme ─────────────
 void SwarmCommander::push_setpoints() {
     auto offsets = get_formation_offsets(_state.formation);
     Matrix3d R   = get_rotation_matrix();
 
+    // ── QR HİZALAMA ───────────────────────────────────────────
+    // NAVIGATE ve AT_QR fazlarında kameralı drone, _state.centroid'in
+    // (yani QR/hedef noktasının) TAM ÜSTÜNE gelmeli ki kamera QR'ı görsün.
+    // Bunu sağlamak için formasyon merkezini kameralı drone'un offset'i
+    // kadar ters kaydırıyoruz. Diğer fazlarda merkez = centroid (formasyon
+    // ortası), normal davranış.
+    Eigen::Vector3d formation_center = _state.centroid;
+    bool align = _align_camera_to_target &&
+                 (_phase == MissionPhase::NAVIGATE_TO_QR ||
+                  _phase == MissionPhase::AT_QR ||
+                  _phase == MissionPhase::WAIT_AT_QR);
+
+    if (align && _camera_drone_idx >= 0 &&
+        _camera_drone_idx < (int)offsets.size()) {
+        // kameralı drone'un hedefi = centroid olsun istiyoruz:
+        //   target_cam = formation_center + R*offset[cam] = centroid
+        //   => formation_center = centroid - R*offset[cam]
+        formation_center = _state.centroid - R * offsets[_camera_drone_idx];
+    }
+
+    // 1) Her drone için ham formasyon hedefi
     std::vector<Eigen::Vector3d> targets(_members.size(), Vector3d::Zero());
     std::vector<bool> active(_members.size(), false);
 
     for (size_t i = 0; i < _members.size(); ++i) {
         if (!_members[i]->is_airborne() && _phase != MissionPhase::TAKEOFF) continue;
+        // Ayrılma thread'i sürüyorsa commander dokunmaz
         if (_members[i]->is_owned_by_thread()) continue;
         Eigen::Vector3d offset = (i < offsets.size()) ? offsets[i] : Vector3d::Zero();
-        targets[i] = _state.centroid + R * offset;
+        targets[i] = formation_center + R * offset;
         active[i]  = true;
     }
 
-    // Çarpışma önleme (sadece aktif olanlar arası)
+    // 2) Çarpışma önleme (sadece aktif olanlar arası)
     if (_cfg.collision_avoid_on)
         apply_collision_avoidance(targets);
 
+    // 3) Gönder
     for (size_t i = 0; i < _members.size(); ++i) {
         if (!active[i]) continue;
         _members[i]->update_target(targets[i], _state.yaw);
     }
 }
 
-// ── Çarpışma önleme: anlık pozisyonlara göre reciprocal repulsion  bura yeni hoca──
+// ── Çarpışma önleme: anlık pozisyonlara göre reciprocal repulsion ──
 void SwarmCommander::apply_collision_avoidance(std::vector<Eigen::Vector3d>& targets) {
     const float R  = _cfg.safety_radius_m;
     const float k  = _cfg.avoid_gain;
@@ -392,6 +471,7 @@ void SwarmCommander::apply_collision_avoidance(std::vector<Eigen::Vector3d>& tar
     }
 }
 
+// ── Formasyon offsetleri ───────────────────────────────────────
 std::vector<Eigen::Vector3d> SwarmCommander::get_formation_offsets(FormationType type) {
     std::vector<Eigen::Vector3d> o;
     float g = std::max(_state.gap, _cfg.min_formation_gap_m);
@@ -443,6 +523,7 @@ Matrix3d SwarmCommander::get_rotation_matrix() const {
     return (Yaw * Pitch * Roll).toRotationMatrix();
 }
 
+// ── dt-tabanlı seyir ───────────────────────────────────────────
 bool SwarmCommander::step_centroid_toward(const Eigen::Vector3d& target) {
     Vector3d diff = target - _state.centroid;
     diff.z() = 0;
@@ -453,6 +534,7 @@ bool SwarmCommander::step_centroid_toward(const Eigen::Vector3d& target) {
     return false;
 }
 
+// ── Yaw slew-rate limiti ───────────────────────────────────────
 void SwarmCommander::slew_yaw_toward(float target_deg) {
     float err = MathUtils::wrap180(target_deg - _state.yaw);
     float max_step = _cfg.yaw_slew_dps * _last_dt;
@@ -461,6 +543,7 @@ void SwarmCommander::slew_yaw_toward(float target_deg) {
     if (_state.yaw < 0) _state.yaw += 360.0f;
 }
 
+// ── Manevra açısı slew ─────────────────────────────────────────
 void SwarmCommander::slew_maneuver_toward(float pitch_deg, float roll_deg) {
     float max_step = _cfg.maneuver_slew_dps * _last_dt;
     float pe = std::clamp(pitch_deg - _state.pitch_maneuver, -max_step, max_step);
