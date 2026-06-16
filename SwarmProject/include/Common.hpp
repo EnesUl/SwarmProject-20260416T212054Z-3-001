@@ -94,22 +94,19 @@ enum class QrFailAction {
     OPERATOR        // operatör onayı/komutu bekle
 };
 
-// ───────────────────────────────────────────────────────────────
 //  GERÇEK UÇUŞ GÜVENLİK / DAVRANIŞ PARAMETRELERİ
-//  Şartname puanı için optimize: sıkı formasyon, hızlı ama kontrollü.
-//  Tek yerden ayarlanır; saha denemelerinde buradan değiştir.
-// ───────────────────────────────────────────────────────────────
+
 struct SwarmConfig {
     // --- Navigasyon hızları ---
     float nav_speed_mps        = 4.0f;   // yatay seyir hızı
     float max_climb_mps        = 1.5f;   // dikey hız sınırı
     float arrive_radius_m      = 0.6f;   // hedefe varış toleransı
 
-    // --- Yaw / dönüş yumuşatma (osilasyon cezası -10 önleme) ---
+    // --- Yaw / dönüş yumuşatma ---
     float yaw_slew_dps         = 45.0f;  // saniyede max yaw değişimi (derece)
     float maneuver_slew_dps    = 30.0f;  // pitch/roll manevra açısı yumuşatma
 
-    // --- Çarpışma önleme (ceza -20*N önleme) ---
+    // --- Çarpışma önleme  ---
     bool  collision_avoid_on   = true;
     float safety_radius_m      = 2.5f;   // bu mesafenin altında itme başlar
     float avoid_gain           = 1.2f;   // itme şiddeti
@@ -122,7 +119,7 @@ struct SwarmConfig {
     float telemetry_loss_timeout_s = 1.5f; // bu süre health/pozisyon gelmezse ABORT
 
     // ── QR OKUNAMAMA DAVRANIŞI ───────────────────────────────
-    // Gerçek uçuşta QR okunamazsa körlemesine görev YAPILMAZ (§5.1).
+    // Gerçek uçuşta QR okunamazsa körlemesine görev YAPILMAZ 
     float qr_read_timeout_s   = 8.0f;   // bu süre kamera ile okunamazsa fail davranışı
     float qr_descend_step_m   = 2.0f;   // DESCEND_RETRY: her denemede bu kadar alçal
     float qr_descend_min_alt_m= 3.0f;   // bu irtifanın altına inme

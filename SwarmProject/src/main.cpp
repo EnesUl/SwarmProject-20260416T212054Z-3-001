@@ -180,6 +180,11 @@ struct HudState {
     bool blue_detected = false;
     cv::Rect qr_bbox;
     bool qr_bbox_valid = false;
+    // Gerçek QR köşeleri (quirc'ten, tam frame koordinatında) + okundu onayı
+    cv::Point2f qr_corners[4];
+    bool qr_corners_valid = false;
+    int  qr_confirm_blink = 0;   // okundu animasyonu için sayaç
+    bool qr_decoded = false;     // QR içeriği başarıyla okundu mu (yeşil) yoksa sadece görüldü mü (kırmızı)
 };
 
 int main(int argc, char* argv[]) {
@@ -224,7 +229,6 @@ int main(int argc, char* argv[]) {
     if (!wait_for_systems(mav, DRONE_COUNT)) return -1;
 
     // Davranış ayarları (çarpışma önleme + dönüş yumuşatma).
-    // İstersen bu değerleri buradan elle değiştirebilirsin.
     Teknofest::SwarmConfig swcfg;
     swcfg.nav_speed_mps       = 4.0f;
     swcfg.yaw_slew_dps        = 45.0f;   // yaw dönüş hız limiti (ani dönüş engelle)
@@ -348,6 +352,30 @@ int main(int argc, char* argv[]) {
             const auto ph_col = phase_color(ph);
             const int  cur_qr = commander.get_current_qr_id();
 
+            // CANLI QR TESPİTİ (decode etmeden): QR kameraya girer girmez
+            // köşelerini bul. Okunmadıysa kırmızı, okununca yeşil kutu.
+            if (ph == SwarmCommander::MissionPhase::AT_QR && got0) {
+                cv::Point2f lc[4];
+                bool seen = vision.locate_qr_only(raw0, lc);
+                std::lock_guard<std::mutex> lk(hud_mtx);
+                if (!hud.qr_decoded) {
+                    if (seen) {
+                        // QR görüldü, henüz okunmadı -> köşeleri canlı güncelle (kırmızı)
+                        for (int c = 0; c < 4; ++c) hud.qr_corners[c] = lc[c];
+                        hud.qr_corners_valid = true;
+                    } else {
+                        // QR görüş alanında değil -> kutuyu kaldır
+                        hud.qr_corners_valid = false;
+                        hud.qr_bbox_valid    = false;
+                    }
+                }
+            } else if (ph != SwarmCommander::MissionPhase::AT_QR) {
+                std::lock_guard<std::mutex> lk(hud_mtx);
+                hud.qr_decoded       = false;  // yeni QR noktası için sıfırla
+                hud.qr_corners_valid = false;  // eski kutuyu temizle
+                hud.qr_bbox_valid    = false;
+            }
+
             auto ned2map = [](float n_north, float n_east,
                               const cv::Rect& map_rect) -> cv::Point {
                 float px = (n_east  - (-25.f)) / 60.f * map_rect.width  + map_rect.x;
@@ -408,29 +436,69 @@ int main(int argc, char* argv[]) {
 
             {
                 std::lock_guard<std::mutex> lk(hud_mtx);
-                if (hud.qr_bbox_valid &&
-                    ph == SwarmCommander::MissionPhase::AT_QR) {
-                    cv::Rect box = hud.qr_bbox;
+                bool show_qr = (hud.qr_bbox_valid || hud.qr_corners_valid) &&
+                               ph == SwarmCommander::MissionPhase::AT_QR;
+                if (show_qr) {
                     float sx = got0 ? (800.f / raw0.cols) : 1.f;
                     float sy = got0 ? (444.f / raw0.rows) : 1.f;
-                    cv::Rect sbox(
-                        (int)(box.x * sx),
-                        (int)(box.y * sy) + 36,
-                        (int)(box.width  * sx),
-                        (int)(box.height * sy)
-                    );
-                    cv::rectangle(frame0, sbox, cv::Scalar(0,240,60), 3);
-                    int clen = 18;
-                    cv::line(frame0, sbox.tl(), {sbox.x+clen, sbox.y}, cv::Scalar(0,255,80), 3);
-                    cv::line(frame0, sbox.tl(), {sbox.x, sbox.y+clen}, cv::Scalar(0,255,80), 3);
-                    cv::Point br = sbox.br();
-                    cv::line(frame0, br, {br.x-clen, br.y}, cv::Scalar(0,255,80), 3);
-                    cv::line(frame0, br, {br.x, br.y-clen}, cv::Scalar(0,255,80), 3);
-                    // Etiket
-                    cv::putText(frame0, "QR ALGILANDI",
-                                {sbox.x, sbox.y - 8},
-                                cv::FONT_HERSHEY_SIMPLEX, 0.52,
-                                cv::Scalar(0,255,80), 2);
+
+                    // Okundu onayı animasyonu
+                    bool confirming = hud.qr_confirm_blink > 0;
+                    if (confirming) --hud.qr_confirm_blink;
+
+                    // RENK: QR görüldü ama okunmadı -> KIRMIZI.
+                    //       QR okundu -> YEŞİL (okuma anında parlayarak).
+                    cv::Scalar boxcol;
+                    if (!hud.qr_decoded) {
+                        boxcol = cv::Scalar(0, 0, 235);          // kırmızı (BGR)
+                    } else if (confirming) {
+                        boxcol = (hud.qr_confirm_blink / 4) % 2
+                                 ? cv::Scalar(0,255,120) : cv::Scalar(0,180,60);
+                    } else {
+                        boxcol = cv::Scalar(0,240,60);           // yeşil
+                    }
+                    cv::Scalar cornercol = hud.qr_decoded
+                                           ? cv::Scalar(0,255,120) : cv::Scalar(0,80,255);
+
+                    if (hud.qr_corners_valid) {
+                        // GERÇEK QR sınırı: 4 köşeyi poligon olarak çiz
+                        std::vector<cv::Point> poly;
+                        for (int c = 0; c < 4; ++c) {
+                            poly.emplace_back(
+                                (int)(hud.qr_corners[c].x * sx),
+                                (int)(hud.qr_corners[c].y * sy) + 36);
+                        }
+                        const cv::Point* pts = poly.data();
+                        int npts = 4;
+                        cv::polylines(frame0, &pts, &npts, 1, true, boxcol, 3);
+                        // köşe vurguları
+                        for (auto& p : poly) cv::circle(frame0, p, 4, cornercol, -1);
+
+                        // Etiket: poligonun en üst köşesinin üstüne
+                        cv::Point top = poly[0];
+                        for (auto& p : poly) if (p.y < top.y) top = p;
+                        std::string lbl = !hud.qr_decoded ? "QR ALGILANDI"
+                                          : (confirming ? "QR OKUNDU" : "QR OKUNDU");
+                        cv::putText(frame0, lbl, {top.x - 10, top.y - 10},
+                                    cv::FONT_HERSHEY_SIMPLEX, 0.55, boxcol, 2);
+                        // Okundu tiki (sadece okununca, yeşil onay işareti)
+                        if (hud.qr_decoded) {
+                            cv::Point tickc(top.x + 90, top.y - 16);
+                            cv::line(frame0, {tickc.x-8, tickc.y},
+                                     {tickc.x-2, tickc.y+7}, cv::Scalar(0,255,80), 3);
+                            cv::line(frame0, {tickc.x-2, tickc.y+7},
+                                     {tickc.x+10, tickc.y-9}, cv::Scalar(0,255,80), 3);
+                        }
+                    } else {
+                        // Yedek: ROI dikdörtgeni (köşe bulunamadıysa)
+                        cv::Rect box = hud.qr_bbox;
+                        cv::Rect sbox((int)(box.x*sx), (int)(box.y*sy)+36,
+                                      (int)(box.width*sx), (int)(box.height*sy));
+                        cv::rectangle(frame0, sbox, boxcol, 3);
+                        cv::putText(frame0, hud.qr_decoded ? "QR OKUNDU" : "QR ALGILANDI",
+                                    {sbox.x, sbox.y - 8},
+                                    cv::FONT_HERSHEY_SIMPLEX, 0.52, boxcol, 2);
+                    }
                 }
             }
 
@@ -824,9 +892,23 @@ int main(int argc, char* argv[]) {
                                 hud.next_qr_id   = resolved.next_qr_id;
                                 hud.gorev_icerik = qr_task_desc(resolved.qr_id);
                                 hud.qr_timer     = 200;
-                                // QR bbox: roi'nin frame içindeki konumu
+                                // QR bbox: roi'nin frame içindeki konumu (yedek)
                                 hud.qr_bbox      = rois[i];
                                 hud.qr_bbox_valid = true;
+                                // Gerçek QR köşeleri (quirc) — ROI offset ekle
+                                cv::Point2f cor[4];
+                                if (vision.get_last_qr_corners(cor)) {
+                                    cv::Rect r = rois[i] & cv::Rect(0,0,frame.cols,frame.rows);
+                                    for (int c = 0; c < 4; ++c) {
+                                        hud.qr_corners[c].x = cor[c].x + r.x;
+                                        hud.qr_corners[c].y = cor[c].y + r.y;
+                                    }
+                                    hud.qr_corners_valid = true;
+                                } else {
+                                    hud.qr_corners_valid = false;
+                                }
+                                hud.qr_confirm_blink = 30;  // okundu animasyonu başlat
+                                hud.qr_decoded = true;       // artık YEŞİL kutu
                             }
 
                             std::cerr << "[MAIN] QR decode OK qr_id=" << resolved.qr_id

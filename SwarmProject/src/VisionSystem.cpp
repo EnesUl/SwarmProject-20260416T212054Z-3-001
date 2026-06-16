@@ -91,7 +91,8 @@ static bool extract_object(const std::string& src, const std::string& key, std::
     return false;
 }
 
-static bool quirc_decode_from_gray(const cv::Mat& gray, std::string& out_payload) {
+static bool quirc_decode_from_gray(const cv::Mat& gray, std::string& out_payload,
+                                   cv::Point2f* out_corners = nullptr) {
     if (gray.empty() || gray.type() != CV_8UC1) return false;
 
     struct quirc* qr = quirc_new();
@@ -120,6 +121,13 @@ static bool quirc_decode_from_gray(const cv::Mat& gray, std::string& out_payload
         if (quirc_decode(&code, &data) == QUIRC_SUCCESS && data.payload_len > 0) {
             out_payload.assign(reinterpret_cast<const char*>(data.payload), data.payload_len);
             out_payload = trim(out_payload);
+            // quirc'ün bulduğu 4 köşeyi dışarı ver (görselleştirme için)
+            if (out_corners) {
+                for (int c = 0; c < 4; ++c) {
+                    out_corners[c].x = static_cast<float>(code.corners[c].x);
+                    out_corners[c].y = static_cast<float>(code.corners[c].y);
+                }
+            }
             quirc_destroy(qr);
             return !out_payload.empty();
         }
@@ -364,20 +372,89 @@ bool VisionSystem::scan_and_decode(cv::Mat frame, int team_id, QRData& out) {
     cv::threshold(sharp, sharp, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);
     candidates.push_back(sharp);
 
+    // Her candidate'in orijinal frame'e göre ölçek faktörü
+    // (köşeleri geri çevirmek için): gray=1, up2=2, up4 ve türevleri=4
+    const float cand_scale[] = {1.0f, 2.0f, 4.0f, 4.0f, 4.0f, 4.0f};
+
     std::string raw;
     for (size_t ci = 0; ci < candidates.size(); ++ci) {
         const auto& cand = candidates[ci];
         if (cand.empty() || cand.type() != CV_8UC1) continue;
 
-        if (quirc_decode_from_gray(cand, raw) && !raw.empty()) {
+        cv::Point2f corners[4];
+        if (quirc_decode_from_gray(cand, raw, corners) && !raw.empty()) {
             std::cout << "[VisionSystem] QR decode OK (candidate=" << ci << "): " << raw << "\n";
             out = parse_qr_json(raw, team_id);
             std::cout << "[VisionSystem] Parse: qr_id=" << out.qr_id
                       << " next=" << out.next_qr_id << "\n";
+            // Köşeleri orijinal frame ölçeğine çevirip sakla (görselleştirme)
+            float s = (ci < 6) ? cand_scale[ci] : 1.0f;
+            {
+                std::lock_guard<std::mutex> lk(_qr_corner_mutex);
+                for (int c = 0; c < 4; ++c) {
+                    _last_qr_corners[c].x = corners[c].x / s;
+                    _last_qr_corners[c].y = corners[c].y / s;
+                }
+                _last_qr_corners_valid = true;
+            }
             return out.qr_id > 0 && out.next_qr_id >= 0;
         }
     }
 
+    return false;
+}
+
+bool VisionSystem::get_last_qr_corners(cv::Point2f corners[4]) const {
+    std::lock_guard<std::mutex> lk(const_cast<std::mutex&>(_qr_corner_mutex));
+    if (!_last_qr_corners_valid) return false;
+    for (int c = 0; c < 4; ++c) corners[c] = _last_qr_corners[c];
+    return true;
+}
+
+bool VisionSystem::locate_qr_only(cv::Mat frame, cv::Point2f corners[4]) {
+    if (frame.empty()) return false;
+    cv::Mat gray;
+    if (frame.channels() == 3) cv::cvtColor(frame, gray, cv::COLOR_BGR2GRAY);
+    else gray = frame;
+
+    // Aynı candidate'ler (decode ile uyumlu): ham, 4x, 4x+adaptive
+    struct Cand { cv::Mat img; float scale; };
+    std::vector<Cand> cands;
+    cands.push_back({gray, 1.0f});
+
+    cv::Mat up4;
+    cv::resize(gray, up4, cv::Size(), 4.0, 4.0, cv::INTER_LINEAR);
+    cands.push_back({up4, 4.0f});
+
+    cv::Mat adapt;
+    cv::adaptiveThreshold(up4, adapt, 255, cv::ADAPTIVE_THRESH_GAUSSIAN_C,
+                          cv::THRESH_BINARY, 31, 5);
+    cands.push_back({adapt, 4.0f});
+
+    for (auto& cd : cands) {
+        const cv::Mat& g = cd.img;
+        struct quirc* qr = quirc_new();
+        if (!qr) continue;
+        if (quirc_resize(qr, g.cols, g.rows) < 0) { quirc_destroy(qr); continue; }
+        int w = 0, h = 0;
+        uint8_t* image = quirc_begin(qr, &w, &h);
+        if (!image || w != g.cols || h != g.rows) { quirc_destroy(qr); continue; }
+        cv::Mat cont = g.isContinuous() ? g : g.clone();
+        std::memcpy(image, cont.data, static_cast<size_t>(w * h));
+        quirc_end(qr);
+
+        if (quirc_count(qr) > 0) {
+            struct quirc_code code;
+            quirc_extract(qr, 0, &code);   // sadece konum — decode YOK
+            for (int c = 0; c < 4; ++c) {
+                corners[c].x = static_cast<float>(code.corners[c].x) / cd.scale;
+                corners[c].y = static_cast<float>(code.corners[c].y) / cd.scale;
+            }
+            quirc_destroy(qr);
+            return true;
+        }
+        quirc_destroy(qr);
+    }
     return false;
 }
 
@@ -397,7 +474,7 @@ bool VisionSystem::scan_and_decode_voted(cv::Mat frame, int team_id,
                                          QRData& out, int votes_needed) {
     QRData tmp{};
     if (!scan_and_decode(frame, team_id, tmp)) {
-        return false; // bu karede okunamadı; sayacı koru (geçici kayıp)
+        return false; 
     }
 
     if (tmp.qr_id == _vote_last_id) {
